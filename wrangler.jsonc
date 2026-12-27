@@ -9,9 +9,9 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Once a day: delete job applications older than 90 days (src/worker.ts).
   "triggers": { "crons": ["15 9 * * *"] },
-  // preview_database_id only names the local copy (.wrangler/state). database_id is filled in when the database is created.
+  // preview_database_id only names the local copy (.wrangler/state).
   "d1_databases": [
-    { "binding": "DB", "database_name": "greystonepallets-db", "database_id": "00000000-0000-0000-0000-000000000000", "preview_database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "greystonepallets-db", "database_id": "af591a57-1676-4ab3-af5c-78a9ed0e860a", "preview_database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "greystonepallets-media" }],
   "vars": {
