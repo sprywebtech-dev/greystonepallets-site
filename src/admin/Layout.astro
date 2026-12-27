@@ -1,0 +1,26 @@
+---
+import './admin.css';
+import logo from '../assets/images/site/logo.webp';
+interface Props { title: string; auth?: boolean }
+const { title, auth } = Astro.props;
+const here = Astro.url.pathname;
+const at = (h: string) => (here.startsWith(h) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>{title} · Greystone Pallets admin</title><link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /></head>
+<body>
+  {auth ? <main class="auth"><div class="card"><img src={logo.src} width={logo.width} height={logo.height} alt="Greystone Pallets" /><slot /></div></main> : (
+    <div class="shell">
+      <aside class="side"><button type="button" class="menu" aria-expanded="false">☰ Menu</button>
+        <nav><img src={logo.src} width={logo.width} height={logo.height} alt="Greystone Pallets" />
+          <a href="/admin/" aria-current={here === '/admin/' ? 'page' : undefined}>Overview</a>
+          <small>Website</small><a href="/admin/pallets/" aria-current={at('/admin/pallets/')}>Pallets</a><a href="/admin/press/" aria-current={at('/admin/press/')}>Press releases</a>
+          <small>Email list</small><a href="/admin/newsletters/" aria-current={at('/admin/newsletters/')}>Newsletters</a><a href="/admin/subscribers/" aria-current={at('/admin/subscribers/')}>Subscribers</a>
+          <small>Hiring</small><a href="/admin/applications/" aria-current={at('/admin/applications/')}>Job applications</a>
+          <small>Account</small><a href="/admin/settings/" aria-current={at('/admin/settings/')}>Settings and users</a><a href="/" target="_blank" rel="noopener">View the site</a>
+          <form method="post" action="/admin/logout/"><button>Sign out</button></form></nav></aside>
+      <main class="main"><slot /></main>
+    </div>)}
+  <div class="toast" role="status" hidden></div>
+</body></html>
+<script> document.querySelector('.menu')?.addEventListener('click', (e) => { const open = document.querySelector('.side nav')!.classList.toggle('open'); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(open)); }); </script>

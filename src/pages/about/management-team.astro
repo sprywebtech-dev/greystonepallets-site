@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import photo from '../../assets/images/site/ceo-warren-kruger.webp';
+type Row = ['mail' | 'phone' | 'mobile' | 'fax', string];
+const team: { name: string; role: string; rows: Row[] }[] = [
+  { name: 'Marilyn Carter', role: 'Plant Manager & Inside Sales Coordinator', rows: [['mail', 'mmc@gstmfg.com'], ['phone', '(563) 332-0052'], ['mobile', '(563) 340-5640'], ['fax', '(563) 332-4405']] },
+  { name: 'Ron Schelhaas', role: 'Sales', rows: [['mail', 'rjs@gstmfg.com'], ['phone', '(563) 343-4583'], ['mobile', '(563) 343-4583']] },
+  { name: 'Marty Peak', role: 'Material Buyer', rows: [['mail', 'martypeak@greystonelogistics.com'], ['phone', '(563) 332-0052 Ext. 116'], ['mobile', '(563) 381-7732']] },
+];
+const href = ([kind, v]: Row) => (kind === 'mail' ? `mailto:${v}` : kind === 'fax' ? undefined : `tel:+1${v.replace(/ Ext\. /, ',').replace(/[^\d,]/g, '')}`);
+---
+<BaseLayout title="Management Team" description="Meet the Greystone management team: Warren F. Kruger, Chief Executive Officer, and the people who run plant operations, sales and material buying in Bettendorf, Iowa.">
+  <PageTitle title="Management Team" />
+  <section class="section section--light"><div class="container ceo"><div><h2>Warren F. Kruger</h2><p class="role role--line">Chief Executive Officer</p><p>Mr. Kruger was named President and CEO of Greystone Logistics in January, 2003. He earned a Bachelor of Business Administration from the University of Oklahoma and an Executive MBA from Southern Methodist University. Mr. Kruger has over forty-five years experience in the financial services and manufacturing industries. In 1980, Mr. Kruger co-founded MCM Group, which owned and controlled United Bank Services until 1996 when the firm was sold to a subsidiary of Cendant (NYSE). He also owned and operated Century Ice, a manufacturer and distributor of ice products from 1996 to 1997, when Packaged Ice Corporation acquired Century Ice in an industry rollup. Mr. Kruger is a partner and non-executive chairman of Kruger Family Industries (KFI) that owns TriEnda and Penda Corporations that make up the largest deep draft thermoforming companies in North America. These companies produce plastic thermoformed system solutions, commercial products, and material handling products including truck bed liners, auto and truck accessories, pallets, dunnage, reusable protective packaging, cargo protection and steel fabrication solutions. Kruger is the owner of privately held Yorktown Management & Financial Services, L.L.C. Yorktown is involved in investment banking, real estate, manufacturing, and energy endeavors.</p></div>
+    <div><Image src={photo} alt="CEO Warren" width={476} /><ul class="contacts"><li><Icon name="mail" size="20" /><a href="mailto:wfk@gstmfg.com">wfk@gstmfg.com</a></li><li><Icon name="phone" size="20" /><a href="tel:+19182310616">(918) 231-0616</a></li></ul></div></div></section>
+  <section class="section"><div class="container team">{team.map((m) => <div><h2>{m.name}</h2><p class="role">{m.role}</p><ul class="contacts">{m.rows.map((r) => <li><Icon name={r[0]} size="20" />{r[0] === 'fax' && <span class="sr-only">Fax </span>}{href(r) ? <a href={href(r)}>{r[1]}</a> : r[1]}</li>)}</ul></div>)}</div></section>
+</BaseLayout>
+<style>
+  .ceo { display: grid; grid-template-columns: 715px 300px; gap: 32px; } .ceo img { width: 300px; margin-bottom: 20px; box-shadow: 0 0 12px 6px #00000025; } .role { margin: 10px 0 20px; color: var(--heading); font: 400 1.4rem/1.2 var(--head); text-transform: uppercase; } .role--line { display: inline-block; border-bottom: 4px solid var(--lime); }
+  .contacts { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; } .contacts li { display: flex; align-items: center; gap: 8px; } .contacts svg { flex: none; color: var(--lime); } .contacts a { color: inherit; text-decoration: none; overflow-wrap: anywhere; } .contacts a:hover { text-decoration: underline; } .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } .team h2 { text-transform: uppercase; }
+  @media (max-width: 1119px) { .ceo { grid-template-columns: minmax(0, 1fr) 300px; } } @media (max-width: 900px) { .ceo, .team { grid-template-columns: minmax(0, 1fr); } }
+</style>

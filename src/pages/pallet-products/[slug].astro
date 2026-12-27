@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import Gallery from '../../components/ui/Gallery.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PalletViewer from '../../components/ui/PalletViewer.astro';
+import { CATEGORIES } from '../../data/site';
+import { mediaByIds, pallet } from '../../lib/db';
+import { mediaUrl } from '../../lib/format';
+import { describe, load, money, versionsOf } from '../../lib/pallets';
+import { breadcrumbSchema, palletSchema } from '../../lib/seo';
+import NotFound from '../404.astro';
+export const prerender = false;
+const p = await pallet(Astro.params.slug!, Boolean(Astro.locals.user)); // signed-in admins can preview drafts
+if (!p) Astro.response.status = 404;
+const versions = p ? versionsOf(p) : [], photos = p ? await mediaByIds(p.gallery) : [];
+const category = CATEGORIES.find((c) => c.slug === p?.category);
+const poster = p?.spin ? `/spins/${p.spin}/poster.webp` : '';
+const size = (inches: string, mm: string) => [inches && `${inches}"`, mm && `(${mm} mm)`].filter(Boolean).join(' ');
+---
+{!p ? <NotFound /> : <BaseLayout title={p.seo_title || p.title} description={p.seo_description || describe(p, category?.name)} image={p.image ? mediaUrl(p.image, 960) : undefined} noindex={p.status !== 'published'}
+  schema={[palletSchema(p, photos, poster), breadcrumbSchema([{ label: 'Pallets', href: '/pallet-products/' }, ...(category ? [{ label: category.name, href: `/pallet-category/${category.slug}/` }] : []), { label: p.title, href: `/pallet-products/${p.slug}/` }])]}>
+  <PageTitle title={p.title} size="pallet" />
+  <section class="section"><div class="container pallet">
+    <div>
+      {p.spin ? <PalletViewer spin={p.spin} name={p.title} /> : null}
+      {photos.length > 0 && <div class:list={['pallet__photos', !p.spin && 'pallet__photos--large']}><Gallery media={photos} columns={p.spin ? 2 : 1} tablet={p.spin ? 2 : 1} mobile={p.spin ? 2 : 1} gap="20px" ratio="8 / 5" /></div>}
+    </div>
+    <div>
+      <p class="pallet__buttons">{p.data_sheet && <a class="btn btn--small" href={p.data_sheet} target="_blank"><Icon name="file" />Download Data Sheet</a>}<a class="btn btn--small" href="/contact/#quote"><Icon name="info" />Request A Quote</a></p>
+      <div class="specs" data-tabs>
+        {versions.length > 1 && <div class="specs__tabs" role="tablist" aria-label="Versions">{versions.map((v, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`version-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{v.tab}</button>)}</div>}
+        {versions.map((v, i) => (
+          <div class="specs__panel" id={`version-${i}`} role={versions.length > 1 ? 'tabpanel' : undefined} aria-labelledby={versions.length > 1 ? `tab-${i}` : undefined} hidden={i > 0}>
+            <p class="specs__part"><strong>Part Number:</strong> {v.part}</p>
+            {money(v.price) && <p class="specs__price"><strong>Price:</strong> {money(v.price)}</p>}
+            <h2>Dimensions</h2>
+            <p><span><strong>L:</strong> {size(v.length_in, v.length_mm)}</span><span><strong>W:</strong> {size(v.width_in, v.width_mm)}</span><br /><span><strong>Ht.</strong> {size(v.height_in, v.height_mm)}</span><span><strong>Wt.</strong> {v.weight_lbs} Lbs.{v.weight_kg && ` (${v.weight_kg} Kg.)`}</span></p>
+            <h2>Grommets</h2><p><strong>Top Deck:</strong> {v.grommets_top}</p>
+            <h2>Load Capacity</h2><p><strong>Static Load:</strong> {load(v.static_lbs)}<br /><strong>Dynamic Load:</strong> {load(v.dynamic_lbs)}<br /><strong>Racking Capacity:</strong> {load(v.racking_lbs)}</p>
+          </div>))}
+      </div>
+    </div>
+  </div></section>
+</BaseLayout>}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const show = (n: number, focus = false) => tabs.forEach((t, i) => { const on = i === n; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on; if (on && focus) t.focus(); });
+    tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } }); });
+  });
+</script>
+<style>
+  .pallet { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 614fr); gap: 46px; } .pallet > * { min-width: 0; } .pallet__photos { margin-top: 30px; } .pallet__photos :global(.lg-item img) { object-fit: contain; } .pallet__photos--large { margin-top: 0; }
+  .pallet__buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; } .pallet__buttons .btn { padding: 5px 10px; border-color: var(--text); }
+  .specs { background: #f2f2f2; box-shadow: 0 0 10px #0003; } .specs__tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--lime); } .specs__tabs button { padding: 10px 15px; border: 0; background: #e6e6e6; color: var(--text); font-size: 14px; } .specs__tabs [aria-selected='true'] { background: var(--lime); }
+  .specs__panel { padding: 20px; } .specs__panel p { margin-bottom: 16px; } .specs__panel p span { display: inline-block; margin-right: 16px; } .specs__panel .specs__part, .specs__panel .specs__price { margin-bottom: 4px; } .specs h2 { margin-bottom: 12px; padding: 1px 5px; background: #626262; color: var(--lime); font-family: var(--body); font-size: 22px; font-weight: 400; line-height: 33px; }
+  @media (max-width: 900px) { .pallet { grid-template-columns: minmax(0, 1fr); } }
+</style>

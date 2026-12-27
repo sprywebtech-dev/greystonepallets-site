@@ -1,0 +1,17 @@
+---
+import Layout from '../../admin/Layout.astro';
+import { TYPES } from '../../admin/schema';
+import { connected } from '../../lib/brevo';
+import { one } from '../../lib/db';
+import { listId } from '../../lib/newsletter';
+export const prerender = false;
+const n = (await one<Record<string, number>>(`SELECT ${TYPES.map((t) => `(SELECT COUNT(*) FROM ${t.table}) AS "${t.key}"`).join(', ')}, (SELECT COUNT(*) FROM subscribers WHERE status='confirmed') AS subscribers, (SELECT COUNT(*) FROM applications) AS applications`))!;
+const list = await listId();
+---
+<Layout title="Overview">
+  <div class="bar"><h1>Hello, {Astro.locals.user!.username}</h1><a class="b b--main" href="/admin/press/new/">Write a press release</a><a class="b" href="/admin/newsletters/new/">Write a newsletter</a></div>
+  {(!connected() || !list) && <p class="warn">Press release emails and newsletters are not ready yet: {!connected() ? 'the Brevo key has not been added.' : <>choose which Brevo list to use under <a href="/admin/settings/">Settings</a>.</>}</p>}
+  <div class="stats">{TYPES.map((t) => <a href={`/admin/${t.key}/`}><b>{n[t.key]}</b>{t.many}</a>)}<a href="/admin/subscribers/"><b>{n.subscribers}</b>Subscribers</a><a href="/admin/applications/"><b>{n.applications}</b>Job applications</a></div>
+  <p class="note" style="margin-top:18px">Changes appear on the site as soon as you save them.</p>
+</Layout>
+<script> import '../../admin/client'; </script>

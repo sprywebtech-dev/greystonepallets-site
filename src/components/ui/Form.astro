@@ -1,0 +1,56 @@
+---
+import type { FormDef } from '../../data/forms';
+import { TURNSTILE_SITEKEY } from '../../data/site';
+import Icon from './Icon.astro';
+interface Props { form: FormDef; class?: string; icon?: boolean }
+const { form, class: c, icon } = Astro.props;
+const id = form.name.toLowerCase().replace(/\W+/g, '-');
+---
+<form class:list={['form', c]} method="post" action="/forms/submit/" data-form={form.name}>
+  <input type="hidden" name="form_name" value={form.name} />
+  <input type="hidden" name="page_url" value={Astro.url.pathname.replace(/\/?$/, '/')} />
+  <input type="hidden" name="started_at" value="" />
+  <div class="form__trap" aria-hidden="true"><label>Leave this empty <input type="text" name="swt_hp" tabindex="-1" autocomplete="off" /></label></div>
+  {form.fields.map((f) => {
+    const star = f.required && <span class="form__req" aria-hidden="true"> *</span>, key = `${id}-${f.name}`;
+    return <>
+      {f.section && <h2 class="form__section">{f.section}</h2>}
+      {f.group && <h3 class="form__group">{f.group}</h3>}
+      {f.intro && <div class="form__intro">{f.intro.map((t) => <p>{t}</p>)}</div>}
+      {f.type === 'checks' || f.type === 'radio' ? (
+        <fieldset class:list={['form__field', `form__field--${f.span ?? 12}`]}>
+          <legend>{f.label}{star}</legend>
+          {f.type === 'checks' ? (
+            <details class="form__pick"><summary data-empty="-Select Pallet Size-">-Select Pallet Size-</summary><div class="form__options">{f.options!.map((o) => <label><input type="checkbox" name={f.name} value={o} />{o}</label>)}</div></details>
+          ) : <div class="form__radios">{f.options!.map((o) => <label><input type="radio" name={f.name} value={o} required={f.required} />{o}</label>)}</div>}
+        </fieldset>
+      ) : (
+        <div class:list={['form__field', `form__field--${f.span ?? 12}`]}>
+          <label for={key} class:list={[!f.showLabel && 'sr-only']}>{f.label}{star}</label>
+          {f.type === 'textarea' ? <textarea id={key} name={f.name} required={f.required} placeholder={f.placeholder} rows="3"></textarea>
+            : f.type === 'select' ? <select id={key} name={f.name} required={f.required}><option value="">- Select -</option>{f.options!.map((o) => <option>{o}</option>)}</select>
+            : <input id={key} name={f.name} type={f.type ?? 'text'} required={f.required} placeholder={f.placeholder} autocomplete={f.autocomplete} />}
+        </div>
+      )}
+    </>;
+  })}
+  {TURNSTILE_SITEKEY && <div class="form__wide" data-turnstile={TURNSTILE_SITEKEY}></div>}
+  <div class="form__wide"><button class="form__submit btn" type="submit">{form.button}{icon && <Icon name="send" />}</button></div>
+  <p class="form__status form__wide" role="status"></p>
+</form>
+<script>
+  import '../../scripts/forms';
+</script>
+<style is:global>
+  .form { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; } .form > * { grid-column: span 12; margin: 0; }
+  .form > input[type='hidden'], .form__status:empty { display: none; } .form__trap { position: absolute; left: -9999px; }
+  .form__field { min-width: 0; padding: 0; border: 0; } .form :is(label, legend) { padding: 0; font-weight: 500; } .form__field > :is(label, legend):not(.sr-only) { display: block; margin-bottom: 4px; }
+  .form__req { color: #b91c1c; }
+  .form :is(input:not([type='checkbox'], [type='radio']), textarea, select, .form__pick) { width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 3px; background: #fff; color: #000; line-height: 1.2; }
+  .form :is(input:not([type='checkbox'], [type='radio']), select) { height: 48px; } .form textarea { display: block; min-height: 100px; line-height: 1.4; resize: vertical; } .form ::placeholder { color: #6b7280; opacity: 1; }
+  .form__pick summary { overflow: hidden; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; } .form__options { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; max-height: 210px; margin-top: 10px; overflow: auto; font-size: 1rem; } .form__options label, .form__radios label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .form__radios { display: flex; flex-wrap: wrap; gap: 4px 20px; min-height: 48px; align-items: center; } .form :is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 0; }
+  .form__section { padding-top: 24px; } .form__group { padding-top: 16px; font-size: 1.5rem; } .form__intro { font-size: 1rem; }
+  .form__status { font-weight: 500; } .form__status[data-state='error'] { color: #b91c1c; } .form__status[data-state='ok'] { color: #2f6b12; }
+  @media (min-width: 600px) { .form__field--3 { grid-column: span 3; } .form__field--4 { grid-column: span 4; } .form__field--6 { grid-column: span 6; } }
+</style>

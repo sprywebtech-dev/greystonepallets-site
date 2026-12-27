@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import PalletGrid from '../../components/sections/PalletGrid.astro';
+import { CATEGORIES } from '../../data/site';
+import { pallets } from '../../lib/db';
+import { breadcrumbSchema, listSchema } from '../../lib/seo';
+import NotFound from '../404.astro';
+export const prerender = false;
+const category = CATEGORIES.find((c) => c.slug === Astro.params.slug);
+if (!category) Astro.response.status = 404;
+const items = category ? await pallets(category.slug) : [];
+---
+{!category ? <NotFound /> : <BaseLayout title={category.name} description={`${category.name} made from 100% recycled plastic in the USA by Greystone. See each pallet in 360°, download its data sheet or request a quote.`} schema={[listSchema(category.name, items), breadcrumbSchema([{ label: 'Pallets', href: '/pallet-products/' }, { label: category.name, href: `/pallet-category/${category.slug}/` }])]}>
+  <PageTitle title={category.name} />
+  <section class="section"><div class="container">{items.length ? <PalletGrid pallets={items} /> : <p>No pallets in this category at the moment. <a href="/pallet-products/">See all pallets</a></p>}</div></section>
+</BaseLayout>}

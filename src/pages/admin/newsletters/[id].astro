@@ -1,0 +1,43 @@
+---
+import Layout from '../../../admin/Layout.astro';
+import Rich from '../../../admin/Rich.astro';
+import { one } from '../../../lib/db';
+import { newsletterHtml, type Newsletter } from '../../../lib/newsletter';
+export const prerender = false;
+const id = Number(Astro.params.id) || null;
+const n = id ? await one<Newsletter>('SELECT * FROM newsletters WHERE id=?', id) : null;
+if (!n && Astro.params.id !== 'new') return Astro.redirect('/admin/newsletters/', 302);
+const locked = Boolean(n && n.status !== 'draft');
+const when = n?.scheduled_at && new Date(n.scheduled_at).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full', timeStyle: 'short' });
+---
+<Layout title={n?.subject ?? 'New newsletter'}>
+  <form id="news" data-id={id ?? ''}>
+    <div class="bar"><h1><a href="/admin/newsletters/" aria-label="Back to newsletters">←</a> {n?.subject ?? 'New newsletter'}</h1>{!locked && <button class="b b--main">Save draft</button>}</div>
+    {n?.status === 'scheduled' && <p class="warn">Goes out {when} (US Central time). <button type="button" class="b b--sm" data-do="newsletter-cancel" data-body={JSON.stringify({ id })}>Cancel and edit</button></p>}
+    {n?.status === 'sent' && <p class="card">This newsletter was sent and can no longer be changed.</p>}
+    {n?.status === 'sending' && <p class="warn">This newsletter is being sent. If this message is still here in a few minutes, check Campaigns in Brevo before writing it again.</p>}
+    {!locked && <div class="edit">
+      <div class="card"><div class="f"><label for="subject">Subject *</label><input id="subject" required maxlength="200" value={n?.subject} /></div><div class="f"><label for="preview">Preview text</label><input id="preview" maxlength="200" value={n?.preview_text} /><p class="note">The line shown after the subject in most inboxes.</p></div><Rich name="content" label="Message" value={n?.content ?? ''} tall /></div>
+      <div class="card">
+        <h2>Send</h2>{!n ? <p class="note">Save the draft first. Then you can preview, test and send it.</p> : <>
+          <p><button type="button" class="b" data-act="newsletter-test">Send me a test</button></p>
+          <p><button type="button" class="b b--main" data-act="newsletter-send" data-sure="Click again to send to everyone">Send now to all subscribers</button></p>
+          <div class="f"><label for="when">Or send later (US Central time)</label><input type="datetime-local" id="when" /></div><p><button type="button" class="b" data-act="newsletter-send" data-later>Schedule</button></p>
+          <button type="button" class="b b--danger b--sm" data-do="newsletter-delete" data-body={JSON.stringify({ id })} data-ask="Click again to delete" data-to="/admin/newsletters/">Delete draft</button></>}
+      </div></div>}
+  </form>
+  {n && <><h2>Preview{!locked && <span class="note"> of the saved draft</span>}</h2><iframe title="Newsletter preview" sandbox="" srcdoc={newsletterHtml(n, Astro.url.origin)} style="width:100%;height:700px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe></>}
+</Layout>
+<script>
+  import { api, armed, later, toast } from '../../../admin/client';
+  import { rich } from '../../../admin/rich';
+  const form = document.querySelector<HTMLFormElement>('#news')!, box = form.querySelector<HTMLElement>('.rich');
+  if (box) {
+    let dirty = false; const body = rich(box, () => (dirty = true)); form.addEventListener('input', () => (dirty = true)); addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+    const v = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)!.value;
+    const save = async () => { const d = await api<{ id: number }>('newsletter-save', { id: form.dataset.id, subject: v('subject'), preview_text: v('preview'), content: body() }); if (d.ok) dirty = false; return d; };
+    form.addEventListener('submit', async (e) => { e.preventDefault(); const d = await save(); if (d.ok) { later(d.message); location.assign(`/admin/newsletters/${d.id}/`); } });
+    // Sending always saves first, so what goes out is what is on the screen.
+    form.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => { const run = async () => { const at = 'later' in b.dataset ? v('when') : ''; if ('later' in b.dataset && !at) return toast('Choose a date and time first.', true); b.disabled = true; if ((await save()).ok) { const d = await api(b.dataset.act!, { id: form.dataset.id, when: at }); if (d.ok) { later(d.message); location.reload(); } } b.disabled = false; }; b.dataset.sure ? armed(b, async () => { await run(); }, b.dataset.sure) : b.addEventListener('click', run); });
+  }
+</script>

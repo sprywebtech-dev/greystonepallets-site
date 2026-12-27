@@ -1,0 +1,7 @@
+---
+import type { PalletRow } from '../../lib/db';
+import PalletCard from '../cards/PalletCard.astro';
+interface Props { pallets: PalletRow[] }
+---
+<ul class="grid plain-list">{Astro.props.pallets.map((p, i) => <PalletCard pallet={p} eager={i < 4} />)}</ul>
+<style> .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 30px; } @media (max-width: 1023px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } } </style>

@@ -1,0 +1,9 @@
+---
+/** 360 degree view made by scripts/build-spin.mjs. Nothing but the poster loads until the visitor uses it. */
+import '../../styles/pallet-viewer.css';
+interface Props { spin: string; name: string }
+const { spin, name } = Astro.props;
+const src = `/spins/${spin}/`;
+---
+<pallet-viewer src={src} label={name}><picture><source srcset={`${src}poster.avif`} type="image/avif" /><img src={`${src}poster.webp`} width="600" height="480" alt={`${name} plastic pallet`} fetchpriority="high" /></picture></pallet-viewer>
+<script> import '../../scripts/pallet-viewer'; </script>

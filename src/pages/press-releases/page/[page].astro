@@ -1,0 +1,6 @@
+---
+import PressArchive from '../../../components/sections/PressArchive.astro';
+export const prerender = false;
+if (Astro.params.page === '1') return Astro.redirect('/press-releases/', 301);
+---
+<PressArchive page={/^\d{1,4}$/.test(Astro.params.page!) ? Number(Astro.params.page) : 0} />

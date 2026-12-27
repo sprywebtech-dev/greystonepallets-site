@@ -1,0 +1,35 @@
+---
+import { FORMS } from '../../data/forms';
+import { SITE } from '../../data/site';
+import background from '../../assets/images/site/footer-machine-molds.webp';
+import Form from '../ui/Form.astro';
+import Icon from '../ui/Icon.astro';
+const { corporate: c, plant: p } = SITE;
+---
+<footer class="footer" style={`background-image:linear-gradient(#464646d9, #464646d9), url("${background.src}")`}>
+  <div class="container footer__grid">
+    <div><h2>Corporate Office</h2><ul>
+      <li><Icon name="pin" size="20" /><a href={c.map}>{c.street} {c.city}, {c.region} {c.zip}</a></li><li><Icon name="phoneSolid" size="20" /><a href={c.phoneHref}>{c.phone}</a></li>
+      <li><Icon name="fax" size="20" /><span class="sr-only">Fax </span>{c.fax}</li><li><Icon name="mailLine" size="20" /><a href={`mailto:${c.email}`}>{c.email}</a></li></ul></div>
+    <div><h2>Manufacturing Plant</h2><ul>
+      <li><Icon name="pin" size="20" /><a href={p.map}>{p.street} {p.city}, {p.region} {p.zip}</a></li><li><Icon name="phoneSolid" size="20" /><a href={SITE.phoneHref}>{SITE.phone}</a></li></ul>
+      <h2>Greystone Pallet Sales</h2><ul><li><Icon name="mailLine" size="20" /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li></ul></div>
+    <div><h2>Contact Us</h2><Form form={FORMS.footer} class="footer__form" icon /></div>
+  </div>
+</footer>
+<div class="legal"><div class="container">
+  <p>© <span data-current-year>{new Date().getFullYear()}</span> Greystone Logistics, All rights reserved. <a href="/privacy-policy-2/">Privacy Policy</a></p>
+  <p>website by <a class="legal__by" href="https://sprywebtech.com">sprywebtech.com</a></p>
+</div></div>
+<script is:inline>
+  // The year is set at build time; this keeps it current between rebuilds.
+  document.querySelectorAll('[data-current-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+</script>
+<style>
+  .footer { padding-block: 100px; background: var(--dark) center / cover; color: var(--off-white); } .footer__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  h2 { margin-bottom: 20px; color: var(--lime); font-size: 1.4rem; font-weight: 900; line-height: 1.5; text-transform: uppercase; } ul + h2 { margin-top: 30px; }
+  ul { display: grid; gap: 16px; margin: 0; padding: 0; font-size: 14px; font-weight: 500; line-height: 21px; list-style: none; } li { display: flex; gap: 8px; } li svg { flex: none; } li a { color: inherit; text-decoration: none; overflow-wrap: anywhere; } li a:hover { color: var(--lime); }
+  .footer :global(.form__submit) { width: 100%; font-size: 1.2rem; } .footer :global(.form__status[data-state='error']) { color: #ffb4b4; } .footer :global(.form__status[data-state='ok']) { color: var(--lime); }
+  .legal { padding-block: 8px; background: #424242; color: var(--off-white); } .legal .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; } .legal p { margin: 0; } .legal a { color: #fff; } .legal p:first-child a { margin-left: 12px; } .legal__by { text-decoration: none; }
+  @media (max-width: 900px) { .footer { padding-block: 60px; } .footer__grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+</style>

@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local work (git-ignored). Real values are set with `npx wrangler secret put NAME`.
+ADMIN_SETUP_KEY=
+BREVO_API_KEY=
+FORM_RECIPIENTS=
+# Optional: who hears about job applications (FORM_RECIPIENTS if empty)
+JOB_RECIPIENTS=
+TURNSTILE_SECRET=

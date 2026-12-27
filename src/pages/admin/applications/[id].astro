@@ -1,0 +1,17 @@
+---
+import Layout from '../../../admin/Layout.astro';
+import { deleteOldApplications } from '../../../lib/applications';
+import { one } from '../../../lib/db';
+export const prerender = false;
+await deleteOldApplications();
+const a = await one<{ id: number; created_at: number; position: string; name: string; fields_json: string }>('SELECT * FROM applications WHERE id=?', Number(Astro.params.id) || 0);
+if (!a) return Astro.redirect('/admin/applications/', 302);
+const answers: [string, string, string][] = JSON.parse(a.fields_json);
+const received = new Date(a.created_at * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'long', timeStyle: 'short' });
+---
+<Layout title={a.name}>
+  <div class="bar"><h1><a href="/admin/applications/" aria-label="Back to job applications">←</a> {a.name}</h1><button type="button" class="b print">Print</button><button type="button" class="b b--danger" data-do="application-delete" data-body={JSON.stringify({ id: a.id })} data-ask="Click again to delete" data-to="/admin/applications/">Delete</button></div>
+  <div class="card"><p>Applied for <strong>{a.position}</strong> on {received}.</p><dl class="answers">{answers.map(([group, label, answer], i) => <>{group !== answers[i - 1]?.[0] && <h2>{group === 'Job Application' ? 'Applicant' : group.startsWith('PLEASE READ') ? 'Signature' : group}</h2>}<dt>{label}</dt><dd>{answer}</dd></>)}</dl></div>
+</Layout>
+<script> import '../../../admin/client'; document.querySelector('.print')!.addEventListener('click', () => print()); </script>
+<style is:global> @media print { .side, .bar .b, .bar a, .toast { display: none !important; } .shell { display: block; } } </style>

@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import hero from '../assets/images/site/hero-production-floor.webp';
+import plant from '../assets/images/site/bettendorf-plant-aerial.webp';
+import nestable from '../assets/images/site/tile-nestable.webp';
+import stackable from '../assets/images/site/tile-stackable.webp';
+import rackable from '../assets/images/site/tile-rackable.webp';
+import beverage from '../assets/images/site/tile-beverage.webp';
+import midDuty from '../assets/images/site/tile-mid-duty.webp';
+import drum from '../assets/images/site/tile-drum.webp';
+const quotes = [
+  ['After just running 25 truckloads of pallets through Greystone, I have found that they are excellent in customer service and shipping. They managed to deliver all loads in a minimal amount of time. Thanks so much to Wendy Farnsworth for working with me in all endeavors of this project.', 'Robert McKay', 'S&B Packaging'],
+  ['I have been working with Greystone for many years. Well made products, great people.', 'Hartson Poland', 'The Nelson Company'],
+  ['An exceptional level of communication combined with a versatile line of plastic pallets makes Greystone one of our favorite manufacturers to work with. Greystone produces the best export pallet in the world.', 'Jon Ackerman', 'Plastic Pallet & Container'],
+  ['Greystone has unmatched service and is always willing to go above and beyond to meet our ever-changing business needs. Greystone truly treats us as a partner rather than just another business relationship!', 'David Rybicki', 'Molson Coors Beverage Company'],
+  ['We have had the pleasure of working with Greystone for over 15 years now, and we could not have asked for a better partnership. They offer industry leading products at competitive prices; fast shipping, and their customer service team is always kind and responsive. They are highly recommended, and we look forward to working with them for many years to come.', 'Andy Pigott', 'One Way Solutions'],
+];
+const tiles = [
+  { name: 'Nestable', slug: 'nestable-export-pallets', image: nestable, alt: 'Nestable Plastic Pallets' }, { name: 'Stackable', slug: 'stackable-pallets', image: stackable, alt: 'Stackable Plastic Pallets' },
+  { name: 'Rackable', slug: 'rackable-pallets', image: rackable, alt: 'GS 48x40 Rackable Pallet' }, { name: 'Beverage', slug: 'beverage-pallets', image: beverage, alt: 'Plastic Shipping pallet for beverages' },
+  { name: 'Mid-Duty', slug: 'mid-duty-pallets', image: midDuty, alt: '48x40 Mid Duty Pallet top view.' }, { name: 'Drum', slug: 'drum-pallets', image: drum, alt: '2 Rod Valve 48x40 top view.' },
+];
+---
+<BaseLayout title="Greystone Pallets by Greystone Logistics" description="The World's Best 100% Recycled Plastic Pallets">
+  <link slot="head" rel="preload" as="image" href={hero.src} fetchpriority="high" />
+  <section class="hero" style={`background-image:linear-gradient(#00000080, #00000080), url("${hero.src}")`}><div class="container hero__grid">
+    <div><p class="hero__world">the WORLD'S</p><p class="hero__best">BEST</p><h1>100% RECYCLED PLASTIC PALLETS</h1></div>
+    <div><ul>{['High Coefficient of Friction', '100% Recycled', 'Export Ready', 'Clean & Durable', 'Pallet Pooling and Rentals'].map((t) => <li><Icon name="check" size="44" />{t}</li>)}</ul>
+      <p class="hero__buttons"><a class="btn" href="/contact/#quote">Get A Quote</a><a class="btn" href="/pallet-products/">Explore Pallets</a></p></div>
+  </div></section>
+
+  <section class="love"><div class="container love__grid">
+    <h2>Our Customers Love Us!</h2>
+    <div class="slider" data-slider role="region" aria-label="Customer testimonials" aria-roledescription="carousel">
+      <button type="button" class="slider__nav" data-step="-1" aria-label="Previous testimonial"><Icon name="chevron" size="30" /></button>
+      <ul class="slider__track plain-list" tabindex="0" aria-label="Testimonials">{quotes.map(([text, name, company]) => <li><blockquote>“{text}”</blockquote><p><strong>{name}</strong><br />{company}</p></li>)}</ul>
+      <button type="button" class="slider__nav" data-step="1" aria-label="Next testimonial"><Icon name="chevron" size="30" /></button>
+    </div>
+  </div></section>
+
+  <section class="tracking"><div class="container"><h2>Cellular Tracking Available</h2><a class="btn btn--teal" href="/files/2026/03/Cellular-Tracking-WDP.pdf" target="_blank"><Icon name="arrow" size="20" />Learn More</a></div></section>
+
+  <section class="section section--light"><div class="container intro">
+    <div class="intro__about"><h2>Greystone Pallets</h2>
+      <p>Greystone Logistics is a manufacturing company that designs, manufactures, and sells high quality plastic pallets that provide logistical solutions needed by a wide range of industries such as the food and beverage, automotive, chemical, and pharmaceutical and consumer product industries.</p>
+      <p>The technology in its injection molding equipment, proprietary blend of recycled petrochemical resins, and patented pallet designs allow production of high quality pallets more quickly and at a lower cost than competitors. The recycled plastic for its pallets helps control material costs while reducing environmental waste and provides cost advantages over users of virgin resin.</p>
+      <p>Greystone is the leading pallet manufacturer in the beer and beverage industry with over 5 million of their patented recycled plastic pallets delivered to major customers.</p>
+      <a class="btn" href="/pallet-products/">Explore Our Pallets</a></div>
+    <div class="intro__panel"><h2>100% Recycled Plastic Pallets</h2>
+      <p class="intro__links"><a class="btn btn--teal btn--small" href="/100-percent-recycled-plastic-pallets/">Why Choose Plastic?</a><a class="btn btn--teal btn--small" href="/contact/#quote">Get A Quote</a><a class="btn btn--teal btn--small" href="/jobs/">Now Hiring!</a></p>
+      <ul class="tiles plain-list">{tiles.map((t) => <li><a href={`/pallet-category/${t.slug}/`}><Image src={t.image} alt={t.alt} width={Math.min(440, t.image.width)} /><h3>{t.name}</h3></a></li>)}</ul></div>
+  </div></section>
+
+  <section class="section"><div class="container glimpse"><h2>A Glimpse into Greystone’s New Extrusion Profile Series</h2><video controls preload="metadata" src="/files/videos/extrusion-profile-series-video.mp4" width="1920" height="1080" aria-label="Extrusion profile series video"></video></div></section>
+  <Image class="aerial" src={plant} alt="Greystone manufacturing plant in Bettendorf, Iowa" widths={[800, 1400, 2000]} sizes="100vw" />
+</BaseLayout>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((s) => {
+    const track = s.querySelector<HTMLElement>('.slider__track')!;
+    const go = (n: number) => { const last = track.scrollWidth - track.clientWidth, to = track.scrollLeft + n * track.clientWidth; track.scrollTo({ left: to > last + 5 ? 0 : to < -5 ? last : to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    s.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.step))));
+  });
+</script>
+<style>
+  .hero { padding: 100px 0 90px; background: #333 center / cover; color: #fff; } .hero__grid { display: grid; grid-template-columns: 615px 1fr; gap: 30px; align-items: center; }
+  .hero p { margin: 0; } .hero__world { font: 900 80px/1.2 var(--head); } .hero__best { margin: 20px 0 0 -6px !important; font: 900 208px/1 var(--head); } .hero h1 { margin-top: 24px; color: var(--lime); font-size: 60.8px; font-weight: 900; }
+  .hero ul { display: grid; gap: 16px; margin: 0 0 30px; padding: 0; font-size: 40px; font-weight: 900; list-style: none; } .hero li { display: flex; align-items: center; gap: 8px; line-height: 1.5; } .hero li :global(svg) { flex: none; color: var(--lime); } .hero__buttons { display: flex; flex-wrap: wrap; gap: 30px; }
+  .love { padding-block: 60px 25px; } .love__grid { display: grid; grid-template-columns: 330px 1fr; gap: 0 4px; align-items: center; } .love h2 { font-size: 52.8px; font-weight: 900; line-height: 1; }
+  .slider { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; } .slider__track { display: flex; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .slider__track li { flex: 0 0 100%; padding: 0 5px; text-align: center; scroll-snap-align: start; } .slider__track p { margin: 0; } .slider__track strong { font-size: 1.4rem; }
+  blockquote { position: relative; margin: 0 0 24px; padding: 14px 24px; border: 1px solid #ccc; border-radius: 25px; background: #f3f3f3; } blockquote::after { content: ''; position: absolute; left: 50%; bottom: -11px; width: 20px; height: 20px; border: solid #ccc; border-width: 0 1px 1px 0; background: #f3f3f3; transform: translateX(-50%) rotate(45deg); }
+  .slider__nav { padding: 0; border: 0; background: none; color: var(--lime); transform: rotate(90deg); } .slider__nav[data-step='1'] { transform: rotate(-90deg); }
+  .tracking { padding: 32px 0; border-block: 3px solid var(--lime); } .tracking .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-inline: 190px; } .tracking h2 { color: var(--lime); font-size: 48px; font-weight: 900; }
+  .intro { display: grid; grid-template-columns: 425px minmax(0, 1fr); gap: 32px; } .intro__about { padding: 30px; background: var(--dark); color: #fff; font-size: 1.1rem; line-height: 1.55; } .intro__about h2 { margin-bottom: 20px; padding-bottom: 24px; border-bottom: 3px solid var(--lime); color: var(--lime); font-family: var(--body); font-size: 2.6rem; text-align: center; } .intro__about .btn { width: 100%; }
+  .intro__panel { background: #fff; } .intro__panel h2 { padding: 10px; border-bottom: 6px solid var(--teal); background: #000; color: #fff; text-align: center; } .intro__links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin: 30px 10px; } .intro__links .btn { padding: 14px 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 0 15px 20px; } .tiles a { display: grid; grid-template-rows: 1fr auto; height: 100%; padding: 10px; border: 1px solid var(--teal); text-decoration: none; } .tiles img { width: 220px; height: auto; margin: 0 auto; object-fit: contain; } .tiles h3 { border-bottom: 3px solid var(--teal); background: var(--lime); text-align: center; } .tiles a:hover h3 { background: var(--teal); color: #fff; }
+  .glimpse { display: grid; grid-template-columns: 1fr 740px; gap: 60px; align-items: center; } .glimpse h2 { font-size: 41.6px; } .glimpse video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .aerial { width: 100%; height: 600px; object-fit: cover; }
+  @media (max-width: 1319px) { .hero__grid { grid-template-columns: 1fr 1fr; } .hero__world { font-size: 6vw; } .hero__best { font-size: 15.5vw; } .hero h1 { font-size: 4.4vw; } .hero ul { font-size: 2.8vw; } .hero li :global(svg) { width: 3vw; } .tracking .container { padding-inline: var(--gutter); } .glimpse { grid-template-columns: 1fr 1.4fr; } }
+  @media (max-width: 1023px) { .intro, .love__grid { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+  @media (max-width: 767px) {
+    .hero { padding-block: 50px; } .hero__grid, .glimpse { grid-template-columns: minmax(0, 1fr); } .hero__world { font-size: 13vw; } .hero__best { font-size: 33vw; } .hero h1 { font-size: 9.4vw; } .hero ul { font-size: 1.5rem; } .hero li :global(svg) { width: 28px; height: 28px; } .hero__buttons { gap: 14px; }
+    .love { padding-top: 50px; } .love h2 { font-size: 2.4rem; text-align: center; } .tracking .container { flex-direction: column; text-align: center; } .tracking h2 { font-size: 2.2rem; } .intro__about { padding: 24px 20px; } .intro__links { grid-template-columns: 1fr; gap: 12px; } .aerial { height: 320px; } .glimpse { gap: 24px; } .glimpse h2 { font-size: 1.9rem; }
+  }
+  @media (max-width: 480px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+</style>

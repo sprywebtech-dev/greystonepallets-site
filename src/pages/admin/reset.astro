@@ -1,0 +1,18 @@
+---
+import Layout from '../../admin/Layout.astro';
+import { hashPassword, passwordProblem, sha256 } from '../../lib/auth';
+import { db } from '../../lib/db';
+import { NOT_SET } from '../../lib/invite';
+export const prerender = false;
+const token = Astro.url.searchParams.get('token') ?? '';
+const hash = /^[0-9a-f]{64}$/.test(token) ? await sha256(token) : '';
+const user = hash ? await db().prepare('SELECT id, username, password_hash=? AS invited FROM admin_users WHERE reset_hash=? AND reset_expires > unixepoch()').bind(NOT_SET, hash).first<{ id: number; username: string; invited: number }>() : null;
+let error = '', done = false;
+if (user && Astro.request.method === 'POST') {
+  const f = await Astro.request.formData(), p = String(f.get('password') ?? ''); error = passwordProblem(p, String(f.get('again') ?? ''));
+  if (!error) { await db().batch([db().prepare('UPDATE admin_users SET password_hash=?, reset_hash=NULL, reset_expires=NULL WHERE id=?').bind(await hashPassword(p), user.id), db().prepare('DELETE FROM admin_sessions WHERE user_id=?').bind(user.id)]); done = true; }
+}
+---
+<Layout auth title="New password"><h1 style="margin-bottom:16px">{user?.invited ? 'Welcome! Choose your password' : 'Choose a new password'}</h1>{error && <p class="warn" role="alert">{error}</p>}
+  {done ? <p>Your password was {user!.invited ? 'saved' : 'changed'}. Your username is <strong>{user!.username}</strong>. <a href="/admin/login/">Sign in</a></p> : !user ? <p>This link has expired or was already used. <a href="/admin/forgot/">Get a new one</a></p> : <form method="post"><div class="f"><label for="p">{user.invited ? 'Password' : 'New password'} (at least 12 characters)</label><input id="p" name="password" type="password" minlength="12" required autocomplete="new-password" /></div><div class="f"><label for="a">{user.invited ? 'Password' : 'New password'} again</label><input id="a" name="again" type="password" required autocomplete="new-password" /></div><button class="b b--main">Save password</button></form>}</Layout>
+<script> import '../../admin/client'; </script>

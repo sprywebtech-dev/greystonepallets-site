@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import PalletGrid from '../../components/sections/PalletGrid.astro';
+import { CATEGORIES, TAB_ORDER } from '../../data/site';
+import { pallets } from '../../lib/db';
+import { breadcrumbSchema, listSchema } from '../../lib/seo';
+export const prerender = false;
+const items = await pallets();
+const tabs = TAB_ORDER.map((s) => CATEGORIES.find((c) => c.slug === s)!).filter((c) => items.some((p) => p.category === c.slug));
+---
+<BaseLayout title="Pallets" description="Plastic pallets made from 100% recycled plastic in the USA: rackable, beverage, mid-duty, nestable, export, drum and stackable pallets, with 360° views and data sheets." schema={[listSchema('Pallets', items), breadcrumbSchema([{ label: 'Pallets', href: '/pallet-products/' }])]}>
+  <PageTitle title="Our Pallets" size="pallet" />
+  <section class="section"><div class="container">
+    <nav class="tabs" aria-label="Pallet categories"><a href="/pallet-products/" data-tab="" aria-current="true">All</a>{tabs.map((c) => <a href={`/pallet-category/${c.slug}/`} data-tab={c.slug}>{c.name}</a>)}</nav>
+    <PalletGrid pallets={items} />
+  </div></section>
+</BaseLayout>
+<script>
+  // Without JavaScript each tab opens its category page; with it, the list is filtered in place.
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  tabs.forEach((t) => t.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+    tabs.forEach((o) => (o === t ? o.setAttribute('aria-current', 'true') : o.removeAttribute('aria-current')));
+    document.querySelectorAll<HTMLElement>('[data-category]').forEach((c) => (c.hidden = Boolean(t.dataset.tab) && c.dataset.category !== t.dataset.tab));
+  }));
+</script>
+<style> .tabs { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; border-bottom: 1px solid #e5e5e5; } .tabs a { padding: 12px 8px; margin: 0 4px -1px; border-bottom: 2px solid transparent; color: var(--heading); font-size: 16px; font-weight: 600; text-decoration: none; } .tabs a:hover, .tabs a[aria-current] { border-color: var(--lime); color: #5f7f0c; } </style>

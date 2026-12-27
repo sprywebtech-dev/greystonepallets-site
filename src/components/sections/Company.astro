@@ -1,0 +1,29 @@
+---
+/** Company information shown on the older landing pages, between the article and its key takeaways. */
+import { Image } from 'astro:assets';
+import { ABOUT, BUY_BACK, FACTS, FOCUS, ISO_CERTIFICATE, MISSION, RECYCLING, RESPONSIBILITY, RIGHT, VALUES } from '../../data/company';
+import plant from '../../assets/images/site/bettendorf-plant-aerial.webp';
+import badge from '../../assets/images/site/rpa-badge.webp';
+import buyBack from '../../assets/images/site/buy-back-program.webp';
+import PlantPhotos from './PlantPhotos.astro';
+import Quality from './Quality.astro';
+import Showcase from './Showcase.astro';
+---
+<section class="company">
+  <Image src={plant} alt="Greystone Pallets Manufacturing Plant" widths={[640, 1260]} sizes="(max-width: 1260px) 100vw, 1260px" />
+  <h2>100% RECYCLED PLASTIC SHIPPING PALLETS</h2><h3>Superior Material Handling Products to Increase Your Efficiency and Profitability</h3>{ABOUT.map((t) => <p>{t}</p>)}
+  <div class="two"><div><p><strong>ISO 9001:2015 Certified</strong></p><p><a class="btn btn--light" href={ISO_CERTIFICATE} target="_blank">View Certificate</a></p></div>
+    <div><p><strong>Reusable Packaging Association Member since 2013</strong></p><Image src={badge} alt="RPA Association Badge" width={306} /><p><a class="btn btn--light" href="#rpa">Learn More about the RPA</a></p></div></div>
+  <h2>Our Core Values are the Foundation for Our Success</h2><ul class="company__values">{VALUES.map((v) => <li>{v}</li>)}</ul>
+  <PlantPhotos />
+  <h2>Greystone Pallets</h2><div class="two"><div><h3>Enviromental Focus</h3><p>{FOCUS}</p></div><div><h3>Global Responsibility</h3><ul>{RESPONSIBILITY.map((t) => <li>{t}</li>)}</ul></div></div>
+  <h2>Our Mission</h2><p>{MISSION}</p>
+  <h2>We do what’s right.</h2><div class="two"><ul>{RIGHT.map((t) => <li>{t}</li>)}</ul><Showcase /></div>
+  <h2>Did you know?</h2><p>{RECYCLING}</p><ul>{FACTS.map((t) => <li>{t}</li>)}</ul>
+  <h2>Buy-Back Recycling Program</h2><div class="two"><div><h3>Success Through Sustainability</h3>{BUY_BACK.map((t) => <p>{t}</p>)}</div><Image src={buyBack} alt="Fork lift moving pallets." widths={[480, 800]} sizes="(max-width: 767px) 100vw, 600px" /></div>
+  <div class="company__quality"><Quality rejects={3} /></div>
+</section>
+<style>
+  .company { margin-block: 50px; padding: 0; } .company > :global(img:first-child) { width: 100%; margin-bottom: 40px; } .company > h2 { margin: 50px 0 16px; } .company h3 { margin-bottom: 12px; } .company .two { align-items: start; margin-top: 20px; } .company__values { columns: 3; } .company :global(.strip) { padding: 0; } .company__quality { margin-top: 50px; } .company :global(.two img) { width: auto; margin-bottom: 14px; }
+  @media (max-width: 767px) { .company__values { columns: 1; } }
+</style>

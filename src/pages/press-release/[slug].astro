@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PressCard from '../../components/cards/PressCard.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import { press, pressBySlug } from '../../lib/db';
+import { articleHtml, longDate, summary } from '../../lib/format';
+import { breadcrumbSchema, centralIso, modifiedIso, pressSchema } from '../../lib/seo';
+import NotFound from '../404.astro';
+export const prerender = false;
+const p = await pressBySlug(Astro.params.slug!, Boolean(Astro.locals.user)); // signed-in admins can preview drafts
+if (!p) Astro.response.status = 404;
+const recent = p ? (await press(5)).filter((r) => r.id !== p.id).slice(0, 4) : [];
+const text = p ? summary(p.content) : '';
+const description = p ? p.seo_description || (text.length > 60 ? text : summary(`${p.title}. Press release from Greystone Logistics (OTCQB:GLGI), ${longDate(p.published_at)}.`, 170)) : '';
+---
+{!p ? <NotFound /> : <BaseLayout title={p.seo_title || p.title} description={description} type="article" published={centralIso(p.published_at)} modified={modifiedIso(p)} noindex={p.status !== 'published'} newsletter
+  schema={[pressSchema(p, description), breadcrumbSchema([{ label: 'Investors', href: '/investors/' }, { label: 'Press Releases', href: '/press-releases/' }, { label: p.title, href: `/press-release/${p.slug}/` }])]}>
+  <PageTitle title={`Press Release: ${p.title}`} size="press" />
+  <section class="section"><div class="container release"><article><p class="release__title">{p.title}</p><p class="release__date">Published: <time datetime={centralIso(p.published_at)}>{longDate(p.published_at)}</time></p><div class="release__text" set:html={articleHtml(p.content)} /></article>
+    <aside><p class="release__recent">Recent Press Releases</p>{recent.map((r) => <PressCard item={r} />)}<p><a href="#newsletter">Subscribe to get the latest investor news</a></p></aside></div></section>
+</BaseLayout>}
+<style>
+  .release { display: grid; grid-template-columns: minmax(0, 1fr) 419px; gap: 46px; } .release__title { margin-bottom: 4px; } .release__date { margin-bottom: 24px; font-size: 1rem; } .release__text { overflow-wrap: anywhere; } .release__text :global(:is(video, img)) { width: 100%; } .release__text :global(:is(h2, h3)) { margin: 30px 0 12px; } .release__recent { margin-bottom: 20px; font-size: 1.3rem; font-weight: 900; }
+  @media (max-width: 1023px) { .release { grid-template-columns: minmax(0, 1fr); } }
+</style>

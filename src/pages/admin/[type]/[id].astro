@@ -1,0 +1,72 @@
+---
+import Layout from '../../../admin/Layout.astro';
+import Rich from '../../../admin/Rich.astro';
+import { typeByKey, type Field } from '../../../admin/schema';
+import { mediaByIds, one, type Media } from '../../../lib/db';
+import { mediaUrl, nowInCentral } from '../../../lib/format';
+export const prerender = false;
+const type = typeByKey(Astro.params.type);
+if (!type) return Astro.redirect('/admin/', 302);
+const id = Number(Astro.params.id) || null;
+const row = id ? await one<any>(`SELECT * FROM ${type.table} WHERE id=?`, id) : null;
+if (!row && Astro.params.id !== 'new') return Astro.redirect(`/admin/${type.key}/`, 302);
+const val = (f: Field): any => row?.[f.name] ?? ({ status: 'draft', date: nowInCentral(), gallery: '[]', versions: '[]' } as any)[f.kind] ?? '';
+const pic = (m: Media) => ({ id: m.id, alt: m.alt, thumb: mediaUrl(m, 1), large: mediaUrl(m, 960) });
+const extra: Record<string, any> = {};
+for (const f of type.fields) {
+  if (f.kind === 'image') extra[f.name] = (await mediaByIds(row?.[f.name] ? `[${row[f.name]}]` : '[]')).map(pic);
+  if (f.kind === 'gallery') extra[f.name] = (await mediaByIds(val(f))).map(pic);
+}
+const isPress = type.key === 'press';
+const emailed = row?.notify_state === 'sent' || row?.notify_state === 'sending';
+const wide = type.fields.filter((f) => !f.side), side = type.fields.filter((f) => f.side);
+const name = row?.[type.title] ?? `New ${type.one}`;
+---
+<Layout title={name}>
+  <form id="item" data-type={type.key} data-id={id ?? ''} data-title={type.title}>
+    <div class="bar"><h1><a href={`/admin/${type.key}/`} aria-label={`Back to ${type.many}`}>←</a> {name}</h1>{row && type.path && <a class="b" href={`${type.path}${row.slug}/`} target="_blank" rel="noopener">View page</a>}<button class="b b--main">Save</button></div>
+    <div class:list={[side.length > 0 && 'edit']}>
+      {[wide, side].map((fields, n) => fields.length > 0 && <div class="card">{fields.map((f) => f.kind === 'rich' ? <Rich name={f.name} label={f.label} value={val(f)} tall={isPress} /> : (
+        <div class="f" data-field={f.name} data-kind={f.kind} data-value={f.kind === 'image' || f.kind === 'gallery' ? JSON.stringify(extra[f.name]) : f.kind === 'versions' ? val(f) || '[]' : undefined}>
+          {['image', 'gallery', 'versions'].includes(f.kind) ? <span class="l">{f.label}</span> : <label for={`f-${f.name}`}>{f.label}{f.required && ' *'}</label>}
+          {f.kind === 'textarea' ? <textarea id={`f-${f.name}`} rows={3} maxlength={f.max}>{val(f)}</textarea>
+            : f.kind === 'status' ? <select id={`f-${f.name}`}><option value="draft" selected={val(f) !== 'published'}>Draft (hidden)</option><option value="published" selected={val(f) === 'published'}>Published</option></select>
+            : f.kind === 'date' ? <input id={`f-${f.name}`} type="datetime-local" step="1" value={String(val(f)).replace(' ', 'T')} />
+            : f.kind === 'select' ? <select id={`f-${f.name}`} required={f.required}>{f.required && !val(f) && <option value="">Choose…</option>}{f.options!.map((o) => <option value={o.value} selected={o.value === val(f)}>{o.label}</option>)}</select>
+            : f.kind === 'versions' ? <><div class="versions"></div><button type="button" class="b b--sm add">Add a version</button></>
+            : f.kind === 'file' ? <div class="file"><input id={`f-${f.name}`} value={val(f)} /><button type="button" class="b b--sm up">Upload</button></div>
+            : f.kind === 'image' || f.kind === 'gallery' ? <><div class:list={['pics', f.kind === 'image' && 'one']} style={f.kind === 'image' ? 'grid-template-columns:1fr' : undefined}></div><button type="button" class="b b--sm choose">{f.kind === 'image' ? 'Choose photo' : 'Add photos'}</button>{f.kind === 'gallery' && <span class="note"> Drag to reorder.</span>}</>
+            : <input id={`f-${f.name}`} required={f.required} maxlength={f.max} value={val(f)} />}
+          {f.help && <p class="note" style="margin:4px 0 0">{f.help}</p>}
+        </div>))}
+        {n === 1 && isPress && <div class="f">{emailed ? <p class="note">Subscribers were emailed about this press release.</p> : <><label style="font-weight:400"><input type="checkbox" id="notify" checked={!row || row.status !== 'published'} /> Email this press release to subscribers when it is published</label><p class="note">{row?.notify_state === 'failed' ? 'The last try failed. Tick the box and save to try again.' : 'Sent once only, the first time you save it as published with this box ticked.'}</p></>}</div>}
+        {(n === 1 || !side.length) && row && <button type="button" class="b b--danger b--sm" data-do="delete" data-body={JSON.stringify({ type: type.key, id })} data-ask="Click again to delete" data-to={`/admin/${type.key}/`}>Delete</button>}
+      </div>)}
+    </div>
+  </form>
+</Layout>
+<script>
+  import { api, later, toast } from '../../../admin/client';
+  import { pictures } from '../../../admin/media';
+  import { rich } from '../../../admin/rich';
+  import { chooseFile } from '../../../admin/files';
+  import { versions } from '../../../admin/versions';
+  const form = document.querySelector<HTMLFormElement>('#item')!; let dirty = false; const changed = () => (dirty = true);
+  const read: Record<string, () => unknown> = {};
+  form.querySelectorAll<HTMLElement>('[data-field]').forEach((el) => {
+    const kind = el.dataset.kind!, name = el.dataset.field!;
+    if (kind === 'rich') read[name] = rich(el.querySelector<HTMLElement>('.rich')!, changed);
+    else if (kind === 'image' || kind === 'gallery') read[name] = pictures(el, changed);
+    else if (kind === 'versions') read[name] = versions(el, changed);
+    else read[name] = () => el.querySelector<HTMLInputElement>('input, textarea, select')!.value;
+    el.querySelector('.up')?.addEventListener('click', async () => { const f = await chooseFile('.pdf'); if (f) { el.querySelector('input')!.value = f.url; changed(); } });
+  });
+  form.addEventListener('input', changed); addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+  const slug = document.querySelector<HTMLInputElement>('#f-slug'), title = document.querySelector<HTMLInputElement>(`#f-${form.dataset.title}`)!;
+  if (slug && !form.dataset.id) { let own = false; slug.addEventListener('input', () => (own = true)); title.addEventListener('input', () => { if (!own) slug.value = title.value.normalize('NFD').replace(/[\u0300-\u036f’'"“”]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }); }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); const b = form.querySelector<HTMLButtonElement>('.b--main')!; b.disabled = true; toast('Saving…');
+    const d = await api<{ id: number }>('save', { type: form.dataset.type, id: form.dataset.id, notify: document.querySelector<HTMLInputElement>('#notify')?.checked, values: Object.fromEntries(Object.entries(read).map(([k, f]) => [k, f()])) });
+    b.disabled = false; if (d.ok) { dirty = false; later(d.message); location.assign(`/admin/${form.dataset.type}/${d.id}/`); }
+  });
+</script>

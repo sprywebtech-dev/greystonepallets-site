@@ -1,0 +1,5 @@
+---
+interface Props { name: string; label: string; value: string; tall?: boolean }
+const { name, label, value, tall } = Astro.props;
+---
+<div class="f" data-field={name} data-kind="rich"><span class="l">{label}</span><div class:list={['rich', tall && 'rich--tall']} data-value={JSON.stringify(value)} data-label={label}><div class="rich__bar" role="toolbar" aria-label={`${label} formatting`}></div><div class="rich__link" hidden><input placeholder="https://…" aria-label="Link address" /><button type="button" class="b b--sm">Apply</button></div><div class="rich__photo" hidden><label>Describe the photo <input name="alt" placeholder="What is in the photo?" /></label><label>Caption (optional) <input name="caption" placeholder="Shown under the photo" /></label></div><div class="rich__area"></div></div></div>

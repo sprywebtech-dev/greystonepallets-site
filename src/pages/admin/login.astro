@@ -1,0 +1,23 @@
+---
+import Layout from '../../admin/Layout.astro';
+import { clearAttempts, clientIp, DUMMY_HASH, login, throttled, userCount, verifyPassword } from '../../lib/auth';
+import { db } from '../../lib/db';
+export const prerender = false;
+if (Astro.locals.user) return Astro.redirect('/admin/', 303);
+let error = '', name = '';
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData(); name = String(f.get('username') ?? '').trim().slice(0, 100);
+  const ip = `ip:${clientIp(Astro.request)}`, who = `user:${name.toLowerCase()}`;
+  if ((await throttled(ip)) || (await throttled(who))) error = 'Too many tries. Please wait 15 minutes and try again.';
+  else {
+    const u = await db().prepare('SELECT id, password_hash FROM admin_users WHERE username=?1 OR email=?1').bind(name).first<{ id: number; password_hash: string }>();
+    const ok = await verifyPassword(String(f.get('password') ?? '').slice(0, 200), u?.password_hash ?? DUMMY_HASH);
+    if (u && ok) { await clearAttempts(ip); await clearAttempts(who); await login(Astro, u.id); return Astro.redirect('/admin/', 303); }
+    error = 'That username and password do not match.';
+  }
+  Astro.response.status = 401;
+} else if ((await userCount()) === 0) return Astro.redirect('/admin/setup/', 303);
+---
+<Layout auth title="Sign in"><h1 style="margin-bottom:16px">Sign in</h1>{error && <p class="warn" role="alert">{error}</p>}
+  <form method="post"><div class="f"><label for="u">Username or email</label><input id="u" name="username" required autocomplete="username" value={name} /></div><div class="f"><label for="p">Password</label><input id="p" name="password" type="password" required autocomplete="current-password" /></div><button class="b b--main">Sign in</button></form><p style="margin-top:16px"><a href="/admin/forgot/">Forgot your password?</a></p></Layout>
+<script> import '../../admin/client'; </script>

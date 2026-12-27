@@ -1,0 +1,19 @@
+---
+/** Opening the link only shows a button; pressing it confirms. (Mail scanners open links, so opening must not subscribe.) */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { confirm, findByToken } from '../../lib/newsletter';
+export const prerender = false;
+const token = Astro.url.searchParams.get('token') ?? '';
+const sub = await findByToken(token);
+const done = Boolean(sub) && Astro.request.method === 'POST';
+if (sub && done) await confirm(sub);
+if (!sub) Astro.response.status = 404;
+---
+<BaseLayout noindex title="Confirm your subscription" newsletter>
+  <section class="section center"><div class="container">
+    {!sub ? <><h1>This link has expired</h1><p>Please <a href="#newsletter">sign up again</a>.</p></>
+      : done ? <><h1>You're on the list!</h1><p>Thank you for subscribing. You will get an email when Greystone publishes a press release.</p><a class="btn" href="/press-releases/">Read our press releases</a></>
+      : <><h1>One last step</h1><p>Press the button to get Greystone press releases by email.</p><form method="post"><button class="btn">Yes, subscribe me</button></form></>}
+  </div></section>
+</BaseLayout>
+<style> .section { padding-block: 140px; } h1 { margin-bottom: 20px; } p { margin-bottom: 30px; font-size: 1.2rem; } </style>

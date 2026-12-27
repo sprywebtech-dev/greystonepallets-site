@@ -1,0 +1,23 @@
+---
+import Layout from '../../../admin/Layout.astro';
+import { typeByKey } from '../../../admin/schema';
+import { all, type Media } from '../../../lib/db';
+import { CATEGORIES } from '../../../data/site';
+import { longDate, mediaUrl } from '../../../lib/format';
+export const prerender = false;
+const type = typeByKey(Astro.params.type);
+if (!type) return Astro.redirect('/admin/', 302);
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const has = (n: string) => type.fields.some((f) => f.name === n);
+const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+const rows = await all<any>(`SELECT x.*, ${type.image ? `CASE WHEN m.id IS NULL THEN NULL ELSE json_object('key',m.key,'widths',json(m.widths)) END` : 'NULL'} AS image FROM ${type.table} x ${type.image ? 'LEFT JOIN media m ON m.id=x.image_id' : ''} WHERE x.${type.title} LIKE ? ESCAPE '\\' ${has('content') && q ? "OR x.content LIKE ? ESCAPE '\\'" : ''} ORDER BY ${type.order.split(', ').map((o) => `x.${o}`).join(', ')} LIMIT 1000`, ...(has('content') && q ? [like, like] : [like]));
+---
+<Layout title={type.many}>
+  <div class="bar"><h1>{type.many}</h1><form role="search"><input type="search" name="q" value={q} placeholder="Search" aria-label={`Search ${type.many.toLowerCase()}`} /></form><a class="b b--main" href={`/admin/${type.key}/new/`}>Add {type.one}</a></div>
+  {type.hint && <p class="note">{type.hint}</p>}
+  {rows.length === 0 ? <p class="card">{q ? `Nothing matches “${q}”.` : `No ${type.many.toLowerCase()} yet.`}</p> : (
+    <div class="scroll"><table><thead><tr>{type.image && <th>Photo</th>}<th>Title</th>{type.dated && <th>Date</th>}{has('category') && <th>Category</th>}<th>Status</th><th>Page</th></tr></thead>
+      <tbody>{rows.map((r) => <tr>{type.image && <td>{r.image && <img src={mediaUrl(r.image as Media, 1)} alt="" loading="lazy" />}</td>}<td><a href={`/admin/${type.key}/${r.id}/`}><strong>{r[type.title]}</strong></a></td>{type.dated && <td>{longDate(r.published_at)}</td>}{has('category') && <td>{CATEGORIES.find((c) => c.slug === r.category)?.name}</td>}<td><span class:list={['tag', r.status === 'published' && 'tag--on']}>{r.status === 'published' ? 'Published' : 'Draft'}</span></td><td><a href={`${type.path}${r.slug}/`} target="_blank" rel="noopener" aria-label={`View ${r[type.title]}`}>View</a></td></tr>)}</tbody></table></div>)}
+  <p class="note" style="margin-top:10px">{rows.length} shown</p>
+</Layout>
+<script> import '../../../admin/client'; </script>

@@ -1,0 +1,63 @@
+# Old WordPress addresses. Files moved to /files/ (stored in R2).
+/wp-content/data-sheets/GS-1100-X-1200MM.pdf /files/data-sheets/GS-1100-X-1200-HD-1.pdf 301
+/wp-content/uploads/2023/05/2-ROD-VALVE-48-X-40.pdf /files/data-sheets/2-ROD-VALVE-48-X-40.pdf 301
+/wp-content/uploads/2023/05/AUTO-45X48.pdf /files/data-sheets/AUTO-45X48.pdf 301
+/wp-content/uploads/2023/09/GS_48X48.pdf /files/data-sheets/GS_48X48.pdf 301
+/wp-content/uploads/2024/09/GS-1100-X-1200-HD-1.pdf /files/data-sheets/GS-1100-X-1200-HD-1.pdf 301
+/wp-content/uploads/2024/09/NEW-GS-56-X-44.pdf /files/data-sheets/NEW-GS-56-X-44.pdf 301
+/wp-content/uploads/2024/10/WDP-48X40_5-Runner.pdf /files/data-sheets/WDP-48X40_5-Runner.pdf 301
+/wp-content/uploads/2024/11/NEW-DUAL-DECK-48X40.pdf /files/data-sheets/NEW-DUAL-DECK-48X40.pdf 301
+/wp-content/uploads/2024/02/GS-56X44.pdf /files/data-sheets/NEW-GS-56-X-44.pdf 301
+/wp-content/uploads/2024/07/Greystone-Manufacturing-LLC-ISO-Registration.pdf /files/2024/07/Greystone-Manufacturing-LLC-ISO-Registration.pdf 301
+/wp-content/uploads/2025/06/Greystone-Manufacturing-Spotlght-Sample.pdf /files/2025/06/Greystone-Manufacturing-Spotlght-Sample.pdf 301
+/wp-content/uploads/2025/06/ISO-Certificate-watermark.pdf /files/2025/06/ISO-Certificate-watermark.pdf 301
+/wp-content/uploads/2025/06/ISO-Certification-Appendix-Watermark.pdf /files/2025/06/ISO-Certification-Appendix-Watermark.pdf 301
+/wp-content/uploads/2025/06/Pallet-Fires-Wood-Vs-Plastic.mp4 /files/2025/06/Pallet-Fires-Wood-Vs-Plastic.mp4 301
+/wp-content/uploads/2025/07/Press_Release_Stock_Buyback_Completion_072025.pdf /files/2025/07/Press_Release_Stock_Buyback_Completion_072025.pdf 301
+/wp-content/uploads/2026/03/Cellular-Tracking-WDP.pdf /files/2026/03/Cellular-Tracking-WDP.pdf 301
+/wp-content/uploads/2026/04/Greystone_041626_20260416193033736.mp3 /files/2026/04/Greystone_041626_20260416193033736.mp3 301
+/wp-content/uploads/2026/09/Greystone_Q4_2026.mp3 /files/2026/09/Greystone_Q4_2026.mp3 301
+/wp-content/uploads/2026/10/Greystone_q1_20261016.mp3 /files/2026/10/Greystone_q1_20261016.mp3 301
+/wp-content/uploads/2025/09/Press-Release-September-3-2025.pdf /press-releases/ 301
+/wp-content/uploads/videos/greystone-showcase.mp4 /files/videos/greystone-showcase.mp4 301
+
+# Pages
+/pallet-products/mid-duty-3-runner-48x40-0-rod-2 /pallet-products/mid-duty-3-runner-48x40-0-rod/ 301
+/pallet-products/mid-duty-3-runner-48x40-0-rod-2/ /pallet-products/mid-duty-3-runner-48x40-0-rod/ 301
+/products /pallet-products/ 301
+/products/ /pallet-products/ 301
+/home / 301
+/home/ / 301
+/email-confirmation /press-releases/ 301
+/email-confirmation/ /press-releases/ 301
+/press-release /press-releases/ 301
+/press-release/ /press-releases/ 301
+/pallet-category /pallet-products/ 301
+/pallet-category/ /pallet-products/ 301
+/privacy-policy /privacy-policy-2/ 301
+/privacy-policy/ /privacy-policy-2/ 301
+/sample-page / 301
+/sample-page/ / 301
+/sample-page-2 / 301
+/sample-page-2/ / 301
+/hello-world / 301
+/hello-world/ / 301
+/feed /press-releases/ 301
+/feed/ /press-releases/ 301
+/press-release/feed /press-releases/ 301
+/press-release/feed/ /press-releases/ 301
+/wp-admin / 301
+/wp-admin/ / 301
+/sitemap_index.xml /sitemap.xml 301
+/sitemap-index.xml /sitemap.xml 301
+/wp-sitemap.xml /sitemap.xml 301
+/page-sitemap.xml /sitemap.xml 301
+/wp-login.php / 301
+
+# Patterns (after the exact addresses)
+/wp-content/data-sheets/* /files/data-sheets/:splat 301
+/wp-content/videos/* /files/videos/:splat 301
+/category/* / 301
+/author/* / 301
+/tag/* / 301
+/wp-admin/* / 301

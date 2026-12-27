@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageTitle from './PageTitle.astro';
+import { press, pressCount } from '../../lib/db';
+import { longDate } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/seo';
+import NotFound from '../../pages/404.astro';
+interface Props { page: number }
+const { page } = Astro.props, SIZE = 10;
+const pages = Math.max(1, Math.ceil((await pressCount()) / SIZE)), ok = Number.isInteger(page) && page >= 1 && page <= pages;
+if (!ok) Astro.response.status = 404;
+const items = ok ? await press(SIZE, (page - 1) * SIZE) : [], href = (n: number) => (n === 1 ? '/press-releases/' : `/press-releases/page/${n}/`);
+---
+{!ok ? <NotFound /> : <BaseLayout title={page > 1 ? `Press Releases, Page ${page}` : 'Press Releases'} description={`Press releases and conference calls from Greystone Logistics (OTCQB:GLGI)${page > 1 ? `, page ${page}` : ''}.`} newsletter schema={[breadcrumbSchema([{ label: 'Investors', href: '/investors/' }, { label: 'Press Releases', href: '/press-releases/' }])]}>
+  <PageTitle title="Press Release archive" />
+  <section class="section"><div class="container">
+    <p><a href="#newsletter">Subscribe to get the latest investor news</a></p>
+    <ul class="plain-list">{items.map((p) => <li><h2><a href={`/press-release/${p.slug}/`}>{p.title}</a></h2><p>Published: {longDate(p.published_at)}</p><p><a href={`/press-release/${p.slug}/`} aria-label={`Read Press Release: ${p.title}`}>Read Press Release</a></p></li>)}</ul>
+    {pages > 1 && <nav aria-label="Pages">{Array.from({ length: pages }, (_, i) => i + 1).map((n) => <a href={href(n)} aria-current={n === page ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a>)}</nav>}
+  </div></section></BaseLayout>}
+<style> li { padding: 24px 0; border-bottom: 1px solid #d9d9d9; } h2 { margin-bottom: 8px; font-size: 1.5rem; } h2 a { color: inherit; text-decoration: none; } h2 a:hover { text-decoration: underline; } p { margin-bottom: 4px; } nav { display: flex; gap: 8px; margin-top: 30px; } nav a { padding: 8px 16px; border: 1px solid #d9d9d9; color: var(--text); text-decoration: none; } nav a[aria-current], nav a:hover { background: var(--lime); } </style>

@@ -1,0 +1,57 @@
+---
+/** The 168 search landing pages in src/content/pages. */
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageTitle from '../components/sections/PageTitle.astro';
+import Company from '../components/sections/Company.astro';
+import { SITE } from '../data/site';
+import { breadcrumbSchema } from '../lib/seo';
+export async function getStaticPaths() { return (await getCollection('pages')).map((page) => ({ params: { slug: page.id }, props: { page } })); }
+const { data: p, id } = Astro.props.page;
+const { Content } = await render(Astro.props.page);
+const og = p.image && (await getImage({ src: p.image, width: Math.min(1200, p.image.width), format: 'jpeg' })).src;
+const guide = p.template === 'guide';
+const calls = [{ city: 'Bettendorf', phone: SITE.phone, href: SITE.phoneHref }, { city: 'Tulsa', phone: SITE.corporate.phone, href: SITE.corporate.phoneHref }];
+const buttons = (place: 'hero' | 'quote' | 'cta') => (p.buttons[place] ?? ['Get a Quote', `Call ${SITE.phone}`]).map((label) => ({ label, href: calls.find((c) => label.includes(c.phone))?.href ?? '/contact/#quote' }));
+// A page that offers the Tulsa number on its buttons lists it first as well.
+if (p.buttons.hero?.some((b) => b.includes(SITE.corporate.phone))) calls.reverse();
+---
+<BaseLayout title={p.title} description={p.description} image={og} rpa={!guide} schema={[breadcrumbSchema([{ label: p.heading, href: `/${id}/` }])]}>
+  {guide ? (
+    <article class="guide">
+      <header class="guide__hero"><div><p class="guide__kicker">{p.kicker}</p><h1>{p.heading}</h1><p class="guide__intro">{p.intro}</p><p class="buttons">{buttons('hero').map((b, i) => <a class:list={['btn', i > 0 && 'btn--white']} href={b.href}>{b.label}</a>)}</p></div>
+        {p.image && <Image src={p.image} alt={p.imageAlt} widths={[480, 768, 1080]} sizes="(max-width: 1023px) 90vw, 541px" loading="eager" fetchpriority="high" />}</header>
+      <ul class="guide__trust">{['100% Recycled', 'Export Ready', 'Clean & Durable', 'Cost-Effective', 'Made in the USA'].map((t) => <li>{t}</li>)}</ul>
+      <div class="guide__grid"><div class="prose"><Content components={{ Company }} /></div>
+        <aside>{p.quote && <div class="guide__quote"><h2>{p.quote.title}</h2><p>{p.quote.text}</p><ul>{calls.map((c) => <li><strong>Call {c.city}:</strong><br /><a href={c.href}>{c.phone}</a></li>)}<li><strong>Email Sales:</strong><br /><a href={`mailto:${SITE.salesEmail}`}>{SITE.salesEmail}</a></li></ul><p class="buttons">{buttons('quote').map((b, i) => <a class:list={['btn', i > 0 && 'btn--white']} href={b.href}>{b.label}</a>)}</p></div>}
+          {p.notes.map((n) => <div class="guide__note"><h3>{n.title}</h3><p>{n.text}</p></div>)}</aside></div>
+      {p.cta && <footer class="guide__cta"><h2>{p.cta.title}</h2><p>{p.cta.text}</p><p class="buttons">{buttons('cta').map((b, i) => <a class:list={['btn', true && 'btn--white']} href={b.href}>{b.label}</a>)}</p></footer>}
+    </article>
+  ) : (
+    <>
+      <PageTitle title={p.heading} />
+      <article class="section"><div class="container prose plain">{p.image && <Image class="plain__image" src={p.image} alt={p.imageAlt} widths={[480, 768]} sizes="(max-width: 767px) 90vw, 560px" loading="eager" fetchpriority="high" />}<Content components={{ Company }} /></div></article>
+    </>
+  )}
+</BaseLayout>
+<style is:global>
+  .buttons { display: flex; flex-wrap: wrap; gap: 14px; }
+  .prose > h2 { margin: 42px 0 14px; } .prose > h3 { margin: 30px 0 12px; } .prose li { margin-bottom: 6px; } .guide .prose > p { margin-bottom: 19px; } .guide .prose a:not(.btn) { color: #24432e; font-weight: 700; } .guide .callout a:not(.btn) { color: #fff; } .prose .btn { font-size: 1.165rem; }
+  .plain::after { content: ''; display: block; clear: both; } .plain__image { float: right; width: min(100%, 560px); margin: 0 0 24px 40px; } .plain > h2:first-of-type { margin-top: 0; } .plain .company { clear: both; padding-top: 1px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-block: 26px; } .card:not(li) { padding: 24px; border: 1px solid #dfe8dd; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px #18332312; } .card h3 { margin-bottom: 8px; font-size: 1.3rem; }
+  .callout { margin-block: 38px; padding: 34px; border-radius: 16px; background: #183323; color: #fff; } .callout :is(h2, h3) { margin-bottom: 14px; color: #fff; font-size: 1.9rem; } .callout a:not(.btn) { color: #fff; }
+
+  .guide { max-width: 1228px; margin: 100px auto; background: #fff; color: #1f2a24; font: 400 1.125rem/1.65 Arial, Helvetica, sans-serif; } .guide h2, .guide h3 { color: #24432e; } .guide h2 { font-size: 2rem; } .guide .btn { padding: 19px 22px; border-radius: 8px; background: #f4a11e; color: #172116; font-size: 1.165rem; font-style: normal; font-weight: 800; } .guide .btn:hover { background: #d98a0c; color: #172116; } .guide .btn--white { background: #fff; color: #24432e; } .guide .btn--white:hover { background: #e9efe6; color: #24432e; }
+  .guide__hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 42px; align-items: center; padding: 70px 24px; background: linear-gradient(135deg, #183323, #315d3d 55%, #4d6f4a); color: #fff; } .guide__hero h1 { margin-bottom: 22px; color: #fff; font-size: clamp(2.2rem, 4.6vw, 62px); line-height: 1.05; } .guide__hero img { width: 100%; border: 6px solid #ffffff2e; border-radius: 18px; box-shadow: 0 22px 60px #00000052; }
+  .guide__kicker { display: inline-block; margin-bottom: 18px; padding: 8px 14px; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff24; font-size: 14px; font-weight: 700; letter-spacing: .3px; } .guide__intro { margin-bottom: 28px; color: #eef5ee; font-size: 19px; }
+  .guide__trust { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 0; padding: 22px 24px; border-bottom: 1px solid #dfe8dd; background: #f4f7f2; list-style: none; } .guide__trust li { padding: 16px 10px; border: 1px solid #e2e9df; border-radius: 10px; background: #fff; color: #24432e; font-size: 15px; font-weight: 800; text-align: center; }
+  .guide__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 42px; align-items: start; padding: 56px 24px; } .guide aside { position: sticky; top: 75px; display: grid; gap: 18px; }
+  .guide .lead { margin-bottom: 34px; padding: 26px; border-left: 6px solid #f4a11e; border-radius: 12px; background: #f4f7f2; color: #24432e; font-size: 20px; font-weight: 700; } .guide .callout h2 { color: #fff; }
+  .guide__quote { padding: 30px; border-radius: 18px; background: #24432e; color: #fff; box-shadow: 0 16px 40px #00000029; } .guide__quote h2 { margin-bottom: 12px; color: #fff; font-size: 1.7rem; } .guide__quote > p { font-size: 1rem; } .guide__quote ul { padding: 0; list-style: none; } .guide__quote li { margin: 0; padding: 12px 0; border-bottom: 1px solid #ffffff38; } .guide__quote li a { color: #fff; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+  .guide .card p { font-size: 1rem; } .guide__note { padding: 22px; font-size: 15px; border: 1px solid #dfe8dd; border-radius: 14px; background: #f4f7f2; } .guide__note h3 { margin-bottom: 8px; font-size: 1.25rem; }
+  .guide__cta { padding: 44px 24px; background: #f4a11e; color: #172116; text-align: center; } .guide .guide__cta h2 { margin-bottom: 12px; color: #172116; font-size: 2.1rem; } .guide__cta .buttons { justify-content: center; }
+  @media (max-width: 1319px) { .guide { margin-block: 60px; } }
+  @media (max-width: 1023px) { .guide__hero, .guide__grid { grid-template-columns: minmax(0, 1fr); } .guide__trust { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .guide aside { position: static; } }
+  @media (max-width: 767px) { .guide { margin: 0; } .guide__hero { padding: 48px 20px; } .guide__grid { padding: 38px 20px; } .cards { grid-template-columns: minmax(0, 1fr); } .plain__image { float: none; margin: 0 0 24px; } .guide .callout { padding: 28px 22px; } }
+</style>

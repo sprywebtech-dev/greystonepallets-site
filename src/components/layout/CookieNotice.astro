@@ -1,0 +1,20 @@
+---
+/** Analytics.astro loads nothing until the visitor accepts here. The choice is kept in this browser. */
+---
+<div class="cookies" id="cookies" role="region" aria-label="Cookie notice" hidden>
+  <p>This site uses cookies for analytics and to improve your experience. By clicking Accept, you consent to our use of cookies. Learn more in our <a href="/privacy-policy-2/">privacy policy.</a></p>
+  <div><button type="button" data-cookies="yes">Accept</button><button type="button" data-cookies="no">Decline</button></div>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('#cookies')!;
+  if (!localStorage.getItem('cookies')) box.hidden = false;
+  box.addEventListener('click', (e) => {
+    const choice = (e.target as HTMLElement).dataset.cookies; if (!choice) return;
+    localStorage.setItem('cookies', choice); box.hidden = true;
+    if (choice === 'yes') document.dispatchEvent(new CustomEvent('cookies:accepted'));
+  });
+</script>
+<style>
+  .cookies { position: fixed; inset: auto 0 0; z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 26px; padding: 18px 20px; background: #fff; box-shadow: 0 -2px 12px #0002; font-size: 15px; line-height: 24px; text-align: center; } p { max-width: 680px; margin: 0; } a { color: inherit; font-weight: 600; }
+  button { min-width: 120px; margin-inline: 6px; padding: 10px 20px; border: 2px solid #d1d1d1; border-radius: 6px; background: #fff; color: var(--heading); font-weight: 700; } [data-cookies='yes'] { border-color: var(--heading); background: var(--heading); color: #fff; }
+</style>

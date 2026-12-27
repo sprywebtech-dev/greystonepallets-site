@@ -1,0 +1,15 @@
+---
+import Layout from '../../../admin/Layout.astro';
+import { deleteOldApplications, KEEP_DAYS } from '../../../lib/applications';
+import { all } from '../../../lib/db';
+export const prerender = false;
+await deleteOldApplications();
+const rows = await all<{ id: number; created_at: number; position: string; name: string; email: string; phone: string }>('SELECT id, created_at, position, name, email, phone FROM applications ORDER BY id DESC');
+const day = (n: number) => new Date(n * 1000).toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium' });
+---
+<Layout title="Job applications">
+  <div class="bar"><h1>Job applications</h1></div>
+  <p class="note">Each application is deleted automatically {KEEP_DAYS} days after it arrives. Print any you need to keep longer.</p>
+  {rows.length === 0 ? <p class="card">No applications at the moment.</p> : <div class="scroll"><table><thead><tr><th>Name</th><th>Position</th><th>Phone</th><th>Email</th><th>Received</th><th>Deleted on</th></tr></thead><tbody>{rows.map((r) => <tr><td><a href={`/admin/applications/${r.id}/`}><strong>{r.name}</strong></a></td><td>{r.position}</td><td>{r.phone}</td><td>{r.email}</td><td>{day(r.created_at)}</td><td>{day(r.created_at + KEEP_DAYS * 86400)}</td></tr>)}</tbody></table></div>}
+</Layout>
+<script> import '../../../admin/client'; </script>

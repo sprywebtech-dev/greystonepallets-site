@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Form from '../components/ui/Form.astro';
+import Icon from '../components/ui/Icon.astro';
+import PageTitle from '../components/sections/PageTitle.astro';
+import PlantPhotos from '../components/sections/PlantPhotos.astro';
+import { FORMS } from '../data/forms';
+import { SITE } from '../data/site';
+---
+<BaseLayout title="Contact" description="Contact Greystone Pallets in Bettendorf, Iowa: call (563) 332-0052 or (918) 583-7441, email sales@greystonepallets.com, or send a message.">
+  <PageTitle title="Contact" />
+  <section class="section"><div class="container"><h2 class="shout">Drop Us A Line</h2><div class="contact">
+    <div class="contact__form"><Form form={FORMS.contact} /></div>
+    <div><ul class="contact__list">
+      <li><Icon name="pin" size="20" /><a href={SITE.plant.map}>2601 Shoreline Drive, Bettendorf, IA 52722</a></li><li><Icon name="phoneSolid" size="20" /><a href={SITE.phoneHref}>P1 {SITE.phone}</a></li><li><Icon name="phoneSolid" size="20" /><a href={SITE.corporate.phoneHref}>P2 {SITE.corporate.phone}</a></li>
+      <li><Icon name="fax" size="20" />Fax (563) 332-4405</li><li><Icon name="mailLine" size="20" /><a href={`mailto:${SITE.salesEmail}`}>{SITE.salesEmail}</a></li></ul>
+      <iframe title="Map to the Greystone manufacturing plant" src="https://maps.google.com/maps?q=Greystone+Logistics+2601+Shoreline+Drive%2C+Bettendorf%2C+IA+52722&t=m&z=14&output=embed&iwloc=near" loading="lazy"></iframe></div>
+  </div></div></section>
+  <PlantPhotos />
+</BaseLayout>
+<style>
+  .contact { display: grid; grid-template-columns: 614px minmax(0, 450px); gap: 32px; margin-top: 30px; } .contact__form { padding: 30px; border: 3px solid var(--lime); background: var(--light); } .contact__form :global(.btn) { color: #000; font-size: 1.165rem; font-weight: 300; } .contact__form :global(.btn:hover) { color: #fff; }
+  .contact__list { display: grid; gap: 10px; margin: 0 0 25px; padding: 0 0 0 28px; font-size: 14.4px; font-weight: 500; list-style: none; } .contact__list li { display: flex; gap: 8px; } .contact__list a { color: inherit; text-decoration: none; } .contact__list a:hover { text-decoration: underline; } iframe { width: 100%; height: 180px; box-shadow: 0 0 10px #0003; }
+  @media (max-width: 1119px) { .contact { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 767px) { .contact { grid-template-columns: minmax(0, 1fr); } .contact__form { padding: 20px 16px; } .contact__list { padding: 0; } }
+</style>

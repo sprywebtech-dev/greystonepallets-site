@@ -1,0 +1,23 @@
+---
+import Layout from '../../admin/Layout.astro';
+import { clientIp, randomToken, sha256, throttled } from '../../lib/auth';
+import { connected, sendMail } from '../../lib/brevo';
+import { db } from '../../lib/db';
+import { emailHtml } from '../../lib/email-template';
+export const prerender = false;
+let done = false, error = '';
+if (Astro.request.method === 'POST') {
+  const email = String((await Astro.request.formData()).get('email') ?? '').trim();
+  if (await throttled(`forgot:${clientIp(Astro.request)}`, 5)) error = 'Too many tries. Please wait 15 minutes and try again.';
+  else if (!connected()) error = 'Password emails are not set up yet. Please ask your web developer for help.';
+  else {
+    const token = randomToken();
+    const u = await db().prepare('UPDATE admin_users SET reset_hash=?, reset_expires=unixepoch()+3600 WHERE email=? RETURNING email').bind(await sha256(token), email).first<{ email: string }>();
+    if (u) { const href = `${Astro.url.origin}/admin/reset/?token=${token}`; try { await sendMail({ to: [u.email], subject: 'Reset your Greystone Pallets admin password', html: emailHtml({ origin: Astro.url.origin, title: 'Reset your password', body: '<p>Use this button within one hour to choose a new password. If you did not ask for this, ignore this email.</p>', button: { label: 'Choose a new password', href } }), text: `Choose a new password within one hour: ${href}` }); } catch (e) { console.error('[admin] Reset email failed:', e); } }
+    done = true; // The same answer whether or not the address has an account.
+  }
+}
+---
+<Layout auth title="Forgot password"><h1 style="margin-bottom:16px">Forgot your password?</h1>{error && <p class="warn" role="alert">{error}</p>}
+  {done ? <p>If that email has an account, a link to choose a new password is on its way.</p> : <form method="post"><div class="f"><label for="e">Your email</label><input id="e" name="email" type="email" required autocomplete="email" /></div><button class="b b--main">Email me a link</button></form>}<p style="margin-top:16px"><a href="/admin/login/">Back to sign in</a></p></Layout>
+<script> import '../../admin/client'; </script>

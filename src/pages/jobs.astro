@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Form from '../components/ui/Form.astro';
+import PageTitle from '../components/sections/PageTitle.astro';
+import { FORMS } from '../data/forms';
+---
+<BaseLayout title="Jobs" description="Work at Greystone, a manufacturer of recycled plastic pallets in Bettendorf, Iowa. Apply online. Greystone is an Equal Opportunity Employer.">
+  <PageTitle title="Jobs" />
+  <section class="section"><div class="container jobs">
+    <div class="jobs__intro"><h2 class="shout">Apply Today</h2><h3>Greystone is an Equal Opportunity Employer</h3>
+      <p>We do not discriminate on the basis of race, color, religion, national origin, sex, age, disability, or any other status protected by law or regulation. It is our intention that all qualified applicants be given equal opportunity and that selection decisions be based on job-related factors.</p>
+      <p>Please answer each question full and accurately. No action can be taken on this application until you have answered all questions. In reading and answering the following questions, be aware that none of the questions are intended to imply illegal preferences or discrimination based upon non-job-related information.</p></div>
+    <Form form={FORMS.jobs} class="jobs__form" />
+    <aside><h2 class="shout">Job Listings</h2><p>No Available Positions At This Time</p></aside>
+  </div></section>
+</BaseLayout>
+<style> .jobs { display: grid; grid-template-columns: 866px minmax(0, 1fr); gap: 30px 32px; align-items: start; } .jobs h3 { margin: 12px 0 16px; } .jobs :global(.jobs__form) { padding: 30px; background: var(--light); } .jobs__intro { grid-column: 1 / -1; } .jobs__intro h2 { font-size: 3rem; } aside h2 { margin-bottom: 14px; font-size: 2.1rem; } aside p { padding: 24px; background: var(--light); box-shadow: 0 0 12px 6px #00000025; } @media (max-width: 1319px) { .jobs { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 767px) { .jobs :global(.jobs__form) { padding: 20px 16px; } } </style>

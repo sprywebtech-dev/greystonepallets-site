@@ -1,0 +1,16 @@
+---
+/** The strip of six factory photos on the About and Contact pages. */
+import a from '../../assets/images/site/gallery-employee-on-line.webp';
+import b from '../../assets/images/site/gallery-silos.webp';
+import c from '../../assets/images/site/gallery-repro-line.webp';
+import d from '../../assets/images/site/gallery-pallet-rows.webp';
+import e from '../../assets/images/site/gallery-machine-and-molds.webp';
+import f from '../../assets/images/site/gallery-factory-floor.webp';
+import Gallery from '../ui/Gallery.astro';
+const images = [
+  { src: a, alt: 'Employee working with machinery on the factory floor.' }, { src: b, alt: 'Silos for storing material for plastic pallets.' }, { src: c, alt: 'Repro Line' },
+  { src: d, alt: 'Pallet Stack' }, { src: e, alt: 'Machine Molds' }, { src: f, alt: 'Overall picture of factory floor and manufacturing equipment.' },
+];
+---
+<div class="strip"><Gallery images={images} columns={6} tablet={3} mobile={2} gap="10px" /></div>
+<style> .strip { padding: 0 15px 50px; } </style>

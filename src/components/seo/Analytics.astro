@@ -1,0 +1,25 @@
+---
+/**
+ * Google Analytics 4 runs through Cloudflare Zaraz, never gtag.js (set up in the dashboard at go-live, Auto-inject OFF).
+ * It loads only on the live domain and only after the visitor accepts the cookie notice.
+ * GA4 ID: not supplied yet. Verification values are the content="..." part only; empty = off.
+ */
+const GSC_VERIFICATION = '';
+const BING_VERIFICATION = '';
+const DOMAIN = 'greystonepallets.com';
+---
+{GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
+{BING_VERIFICATION && <meta name="msvalidate.01" content={BING_VERIFICATION} />}
+<script is:inline define:vars={{ DOMAIN }}>
+  if (location.hostname === DOMAIN || location.hostname === 'www.' + DOMAIN) {
+    const load = () => {
+      if (window.zaraz) return; // already there if Auto-inject was left on
+      const z = document.createElement('script');
+      z.src = '/cdn-cgi/zaraz/i.js';
+      z.referrerPolicy = 'origin';
+      document.head.appendChild(z);
+    };
+    if (localStorage.getItem('cookies') === 'yes') document.addEventListener('DOMContentLoaded', load);
+    else document.addEventListener('cookies:accepted', load, { once: true });
+  }
+</script>

@@ -1,0 +1,74 @@
+---
+import { MENU, SITE } from '../../data/site';
+import logo from '../../assets/images/site/logo.webp';
+import Icon from '../ui/Icon.astro';
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="header">
+  <div class="topbar">
+    <p class="topbar__tag"><span>A Pallet For Every Purpose:</span>{['Manufacture', 'Sell', 'Lease'].map((t) => <span class="topbar__item"><i><Icon name="right" size="12" /></i>{t}</span>)}</p>
+    <p class="topbar__iso">ISO Certified: 9001:2015</p>
+    <div class="topbar__end"><span class="topbar__hours"><i><Icon name="clock" size="14" /></i>Mon-Fri 8am to 4pm</span><a class="social" href={SITE.facebook} aria-label="Greystone Pallets on Facebook"><Icon name="facebook" size="24" /></a><a class="social" href={SITE.linkedin} aria-label="Greystone Pallets on LinkedIn"><Icon name="linkedin" size="24" /></a></div>
+  </div>
+  <div class="header__bar" data-sticky>
+    <a class="header__logo" href="/"><img src={logo.src} width="320" height="70" alt="Greystone Logistics" /></a>
+    <ul class="header__contact plain-list">
+      <li><Icon name="phone" size="40" /><span><strong>Call Today!</strong><br /><a href={SITE.phoneHref}>{SITE.phone}</a></span></li>
+      <li><Icon name="pin" size="40" /><span><strong>Plant Location</strong><br /><a href="https://maps.app.goo.gl/FFF2kpU9VgkNh97n7">2601 Shoreline Drive, Bettendorf, IA</a></span></li>
+      <li><Icon name="mail" size="40" /><span><strong>Email Us</strong><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></span></li>
+    </ul>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><i></i><i></i><i></i></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>{MENU.map((m, n) => (
+        <li class:list={[m.items && 'has-sub']}>
+          <a href={m.href} aria-current={here === m.href ? 'page' : undefined}>{m.label}{m.items && <Icon name="chevron" size="14" class="nav__down" />}</a>
+          {m.items && <><button type="button" class="nav__more" aria-expanded="false" aria-controls={`sub-${n}`} aria-label={`Show ${m.label} menu`}><Icon name="chevron" size="18" /></button><ul id={`sub-${n}`}>{m.items.map((s) => <li><a href={s.href} aria-current={here === s.href ? 'page' : undefined}>{s.label}</a></li>)}</ul></>}
+        </li>))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky]')!, burger = bar.querySelector<HTMLButtonElement>('.burger')!, header = bar.parentElement!;
+  const toggle = (b: HTMLElement, on = b.getAttribute('aria-expanded') !== 'true') => b.setAttribute('aria-expanded', String(on));
+  burger.addEventListener('click', () => { toggle(burger); header.classList.toggle('is-open', burger.getAttribute('aria-expanded') === 'true'); });
+  bar.querySelectorAll<HTMLElement>('.nav__more').forEach((b) => b.addEventListener('click', () => toggle(b)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('is-open')) { burger.click(); burger.focus(); } });
+  // Past the header, the bar comes back as a slim one fixed to the top.
+  const stick = () => { const on = scrollY > 400 && innerWidth > 1119; if (on !== header.classList.contains('is-stuck')) header.classList.toggle('is-stuck', on); };
+  addEventListener('scroll', stick, { passive: true }); addEventListener('resize', stick); stick();
+</script>
+<style>
+  .header { position: relative; z-index: 20; height: 179px; }
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; height: 48px; padding: 5px 15px; background: var(--dark); color: var(--off-white); white-space: nowrap; }
+  .topbar p { margin: 0; } .topbar__tag { display: flex; align-items: center; gap: 15px; } .topbar__item { display: flex; align-items: center; gap: 8px; color: var(--lime); font-size: 16px; font-weight: 500; }
+  .topbar i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--text); } .topbar__hours i { background: var(--lime); }
+  .topbar__end { display: flex; justify-content: flex-end; align-items: center; gap: 12px; } .topbar__hours { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; }
+  .social { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; background: var(--lime); color: var(--dark); } .social:hover { background: #fff; }
+  .header__bar { position: relative; isolation: isolate; height: 131px; background: #fff; }
+  .header__logo { position: absolute; left: 75px; top: 43px; } .header__logo img { width: 320px; height: 70px; }
+  .header__contact { position: absolute; right: 75px; top: 22px; display: flex; gap: 30px; font-size: 14px; font-weight: 500; line-height: 21px; } .header__contact li { display: flex; align-items: center; gap: 8px; } .header__contact svg { color: var(--lime); } .header__contact a { color: inherit; text-decoration: none; } .header__contact a:hover { text-decoration: underline; }
+  .burger { display: none; }
+  .nav { position: absolute; right: 0; top: 96px; width: calc(100% - 507px); height: 70px; }
+  .nav::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lime); clip-path: polygon(58px 0, 100% 0, 100% 100%, 0 100%); } /* slanted left edge */
+  .nav ul { margin: 0; padding: 0; list-style: none; } .nav > ul { display: flex; gap: 40px; height: 100%; padding-left: 98px; }
+  .nav > ul > li { position: relative; display: flex; align-items: center; } .nav a { color: var(--heading); font-size: 16px; font-weight: 500; text-decoration: none; } .nav > ul > li > a { display: flex; align-items: center; gap: 6px; height: 100%; }
+  .nav__more { display: none; }
+  .nav li ul { position: absolute; left: -20px; top: calc(100% - 2px); z-index: 5; display: grid; gap: 15px; min-width: 234px; padding: 30px; border-radius: 8px; background: #fff; box-shadow: 0 50px 100px -20px #32325d40, 0 30px 60px -30px #0000004d; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  .nav li ul a { font-size: 1.02rem; font-weight: 400; } .nav li ul a:hover, .nav li ul a[aria-current] { color: var(--teal); }
+  .nav .has-sub:hover ul, .nav .has-sub:focus-within ul { opacity: 1; visibility: visible; }
+  .is-stuck .header__bar { position: fixed; inset: 0 0 auto; height: 55px; box-shadow: 0 2px 12px #0003; animation: drop .3s; } .is-stuck .header__contact { display: none; }
+  .is-stuck .header__logo { left: 30px; top: 3px; } .is-stuck .header__logo img { width: 229px; height: 50px; } .is-stuck .nav { top: 0; height: 55px; }
+  @keyframes drop { from { transform: translateY(-100%); } }
+  @media (max-width: 1319px) and (min-width: 1120px) { .topbar__tag { font-size: 1rem; gap: 10px; } .header__logo { left: 30px; } .header__contact { right: 30px; gap: 20px; } .nav { width: calc(100% - 400px); } .nav > ul { gap: 30px; } }
+  @media (max-width: 1119px) {
+    .header { height: auto; } .topbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; height: auto; } .topbar__tag { display: none; } .topbar__iso { width: 100%; text-align: center; } .social { width: 32px; height: 32px; }
+    .header__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; height: auto; } .header__logo { position: static; padding-left: 15px; } .header__logo img { width: 225px; height: auto; } .header__contact { display: none; }
+    .burger { display: grid; gap: 6px; padding: 14px 15px; border: 0; background: none; } .burger i { width: 32px; height: 4px; background: var(--heading); transition: transform .2s, opacity .2s; }
+    .is-open .burger i:nth-of-type(1) { transform: translateY(10px) rotate(45deg); } .is-open .burger i:nth-of-type(2) { opacity: 0; } .is-open .burger i:nth-of-type(3) { transform: translateY(-10px) rotate(-45deg); }
+    .nav { position: static; display: none; width: 100%; height: auto; } .nav::after { display: none; } .is-open .nav { display: block; }
+    .nav > ul { display: block; padding: 0; } .nav > ul > li { flex-wrap: wrap; } .nav > ul > li > a { flex: 1; height: auto; padding: 16px 20px; } .nav a, .nav__more { border-top: 1px solid #eee; } .nav__down { display: none; }
+    .nav__more { display: block; align-self: stretch; padding: 0 20px; border-width: 1px 0 0; border-color: #eee; background: none; } .nav__more[aria-expanded='true'] svg { transform: rotate(180deg); }
+    .nav li ul, .nav .has-sub:hover ul, .nav .has-sub:focus-within ul { position: static; display: none; width: 100%; padding: 0; border-radius: 0; box-shadow: none; opacity: 1; visibility: visible; } .nav__more[aria-expanded='true'] + ul { display: block !important; } .nav li ul a { display: block; padding: 12px 25px; }
+  }
+</style>

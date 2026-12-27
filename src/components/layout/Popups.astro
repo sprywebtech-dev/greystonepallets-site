@@ -1,0 +1,36 @@
+---
+/** Dialogs opened by any link to `#quote`, `#newsletter` or `#rpa`, on this page or after arriving from another. */
+import { FORMS } from '../../data/forms';
+import mark from '../../assets/images/site/logo-mark.webp';
+import quoteBackground from '../../assets/images/site/quote-form-background.webp';
+import Form from '../ui/Form.astro';
+interface Props { rpa?: boolean; newsletter?: boolean }
+const { rpa, newsletter } = Astro.props;
+---
+<dialog tabindex="-1" class="popup popup--quote" id="quote" aria-labelledby="quote-title"><form method="dialog"><button class="popup__close" aria-label="Close">✕</button></form>
+  <div class="popup__quote" style={`background-image:linear-gradient(#a7ce39d1, #a7ce39d1), url("${quoteBackground.src}")`}><h2 id="quote-title">Submit Your Quote</h2><Form form={FORMS.quote} /></div></dialog>
+{newsletter && <dialog tabindex="-1" class="popup popup--news" id="newsletter" aria-labelledby="news-title"><form method="dialog"><button class="popup__close" aria-label="Close">✕</button></form>
+  <div class="popup__news"><div class="popup__pitch" style={`background-image:linear-gradient(#fffc, #fffc), url("${mark.src}")`}><h2 id="news-title">INVESTOR'S NEWSLETTER</h2><p>Subscribe to get the latest investor news and press releases from Greystone Logistics.</p></div><div class="popup__join"><Form form={FORMS.newsletter} /></div></div></dialog>}
+{rpa && <dialog tabindex="-1" class="popup" id="rpa" aria-labelledby="rpa-title"><form method="dialog"><button class="popup__close" aria-label="Close">✕</button></form>
+  <div class="popup__text"><p id="rpa-title"><strong>About the RPA</strong></p><p>The Reusable Packaging Association is a collaborative effort between manufacturers, poolers, distributors, retailers and educators to promote the environmental, safety, and economic benefits of reusable packaging. The RPA serves as the collective voice of the industry and uses its knowledge of the members’ products and services to advance the adoption of reusable packaging and systems throughout the supply chain. The RPA is focused on promoting the expansion of reusables as the preferred packaging solution across supply chains in all industries.</p></div></dialog>}
+<script>
+  const open = (hash: string) => { const d = /^#(quote|newsletter|rpa)$/.test(hash) && document.querySelector<HTMLDialogElement>(`dialog${hash}`); if (!d) return false; if (!d.open) { d.showModal(); d.focus(); } return true; };
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]');
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.origin === location.origin && open(a.hash)) return e.preventDefault();
+    if (e.target instanceof HTMLDialogElement) e.target.close(); // a click on the backdrop
+  });
+  open(location.hash);
+  // The Investors page offers the newsletter by itself, once per visitor.
+  if (document.body.dataset.offerNewsletter !== undefined && !localStorage.getItem('newsletter-offered')) setTimeout(() => { if (!document.querySelector('dialog[open]')) { open('#newsletter'); localStorage.setItem('newsletter-offered', '1'); } }, 3000);
+</script>
+<style>
+  .popup { width: min(750px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; background: #fff; overflow: auto; } .popup:focus { outline: 0; } .popup::backdrop { background: #000000bf; }
+  .popup > form { position: sticky; top: 0; z-index: 2; height: 0; text-align: right; } .popup__close { width: 32px; height: 32px; padding: 0; border: 0; background: #000000bd; color: #fff; font-size: 18px; line-height: 32px; }
+  .popup__quote { padding: 60px 90px; background: var(--lime) center / cover; } .popup__quote h2 { margin-bottom: 20px; color: #fff; font-weight: 900; text-shadow: 1px 1px 2px #0006; }
+  .popup__quote :global(.btn) { background: var(--teal); color: #fff; font-size: 1.165rem; } .popup__quote :global(.btn:hover) { background: var(--text); } .popup__quote :global(.form__req) { color: #7a0f0f; } .popup__quote :global(.form__status) { padding: 10px 14px; background: #fff; }
+  .popup__text { padding: 40px 30px 30px; line-height: 1.6; }
+  .popup__news { display: grid; grid-template-columns: 1fr 1fr; } .popup__pitch { display: grid; align-content: center; padding: 40px 20px; background: center / contain no-repeat; text-align: center; } .popup__pitch h2 { margin-bottom: 8px; font-family: var(--body); font-size: 1.95rem; font-weight: 700; line-height: 1.35; }
+  .popup__join { padding: 50px 20px 60px 50px; background: var(--lime); } .popup__join :global(.btn) { background: #fff; font-size: 1rem; font-style: normal; font-weight: 500; } .popup__join :global(.btn:hover) { background: var(--text); }
+  @media (max-width: 640px) { .popup__join { padding: 30px 20px; } .popup__quote { padding: 44px 20px 24px; } .popup__news { grid-template-columns: minmax(0, 1fr); } }
+</style>

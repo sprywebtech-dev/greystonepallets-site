@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PressCard from '../components/cards/PressCard.astro';
+import PageTitle from '../components/sections/PageTitle.astro';
+import { SITE } from '../data/site';
+import { press } from '../lib/db';
+export const prerender = false;
+const recent = await press(5);
+const now = new Date(), part = (o: Intl.DateTimeFormatOptions) => now.toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });
+const n = Number(part({ day: 'numeric' })), th = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
+const chart = 'https://s.tradingview.com/widgetembed/?symbol=OTC%3AGLGI&interval=D&saveimage=0&toolbarbg=f1f3f6&theme=light&style=3&timezone=exchange&locale=en';
+---
+<BaseLayout title="Investors" description="Investor information for Greystone Logistics (OTCQB:GLGI): SEC filings, stock chart, conference calls and press releases." newsletter offerNewsletter>
+  <PageTitle title="Investors" />
+  <section class="section"><div class="container investors">
+    <div><p class="investors__date">{part({ weekday: 'long' })}, {part({ month: 'long' })} {n}{th}, {part({ year: 'numeric' })} {part({ hour: '2-digit', minute: '2-digit' }).toLowerCase()}</p>
+      <p><a href="https://compliance-sec.com/secfilings/company/glgi/filings.html">https://compliance-sec.com/secfilings/company/glgi/filings.html</a></p>
+      <iframe title="Greystone Logistics (GLGI) stock chart" src={chart} loading="lazy"></iframe>
+      <p>Email: <a href={`mailto:${SITE.corporate.email}`}>{SITE.corporate.email}</a></p></div>
+    <div class="investors__news"><h2>Company News</h2><p class="investors__recent">Recent Press Releases</p><p><a href="#newsletter">Subscribe to get the latest investor news</a></p>{recent.map((p) => <PressCard item={p} />)}<p><a href="/press-releases/">View Press Release Archive</a></p></div>
+  </div></section>
+</BaseLayout>
+<style>
+  .investors { display: grid; grid-template-columns: minmax(0, 803px) minmax(0, 425px); gap: 32px; align-items: start; } .investors__date { font-size: 1.5rem; font-weight: 500; } iframe { width: 100%; height: 372px; margin-bottom: 24px; } .investors a { overflow-wrap: anywhere; }
+  .investors__news { padding: 20px; background: #f7f7f7; } .investors__recent { margin: 40px 0 8px; font-size: 1.3rem; font-weight: 900; } @media (max-width: 1023px) { .investors { grid-template-columns: minmax(0, 1fr); } }
+</style>

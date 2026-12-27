@@ -1,0 +1,13 @@
+---
+import Layout from '../../admin/Layout.astro';
+import { all } from '../../lib/db';
+export const prerender = false;
+const rows = await all<any>('SELECT * FROM subscribers ORDER BY id DESC LIMIT 2000');
+const waiting = rows.filter((r) => r.status === 'confirmed' && !r.synced).length;
+---
+<Layout title="Subscribers">
+  <div class="bar"><h1>Subscribers</h1>{waiting > 0 && <button class="b" data-do="subscriber-sync">Add {waiting} to Brevo</button>}</div>
+  <p class="note">People who signed up on the website. “Waiting” means they have not clicked the link in their confirmation email yet, so they get no press releases or newsletters. Unsubscribes are kept in Brevo.</p>
+  {rows.length === 0 ? <p class="card">No subscribers yet.</p> : <div class="scroll"><table><thead><tr><th>Email</th><th>First name</th><th>Status</th><th>On Brevo list</th><th>Signed up</th><th><span hidden>Remove</span></th></tr></thead><tbody>{rows.map((r) => <tr><td>{r.email}</td><td>{r.first_name}</td><td><span class:list={['tag', r.status === 'confirmed' && 'tag--on']}>{r.status === 'confirmed' ? 'Confirmed' : 'Waiting'}</span></td><td>{r.synced ? 'Yes' : 'No'}</td><td>{new Date(r.created_epoch * 1000).toLocaleDateString('en-US', { timeZone: 'America/Chicago' })}</td><td><button class="b b--sm b--danger" data-do="subscriber-delete" data-body={JSON.stringify({ id: r.id })} data-ask="Click again">Remove</button></td></tr>)}</tbody></table></div>}
+</Layout>
+<script> import '../../admin/client'; </script>

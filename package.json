@@ -1,0 +1,39 @@
+{
+  "name": "greystonepallets-site",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview:worker": "astro build && wrangler dev --port 8794",
+    "db:migrate": "wrangler d1 migrations apply greystonepallets-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply greystonepallets-db --local",
+    "seed:local": "node scripts/seed.mjs --local",
+    "seed": "node scripts/seed.mjs --remote",
+    "spin": "node scripts/build-spin.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/mdx": "^8.2.1",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-heading": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "astro": "^7.5.3",
+    "astro-lightgallery": "^3.1.1",
+    "lightgallery": "^3.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

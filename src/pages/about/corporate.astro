@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import Showcase from '../../components/sections/Showcase.astro';
+import market from '../../assets/images/site/market-growth.webp';
+const highlights = [
+  'Developed technology and proprietary recycled plastic blends and processes to become low-cost producer, with patents issued and pending for pallet designs and plastic fire retardant technology. One of the country’s largest post-industrial users of plastic.',
+  'Has aligned themselves with a plastic pallet leasing program. U.S. wood pallet leasing revenue is currently over 1.5 billion annually.',
+  'List of well-recognized customers: Walmart, Simplot, Molson Coors Brewing Company, Diageo Beverage Company, Pfizer, Apotex, Merck, and New Glarus Brewing Company.',
+];
+const market_ = [
+  ['Huge Market', 'Pallets are used in virtually all United States industries in which products are broadly distributed. The Material Handling Industry Association (MHIA) estimates that there are over 2 billion pallets in use in the U.S., with over 1,480,300 wood, plastic, or paper pallets purchased in the United States annually.'],
+  ['Shift To Plastic From Wood', 'Plastic pallet sales are growing at double-digit rates. Disposal issues and fumigation costs coupled with regulatory mandates on pest, biological, and chemical infestation with wood pallets means more emphasis on alternate solutions. As a result, the industry is rapidly transitioning to plastic pallets with wood pallet usage continuing to be abated over time. The opportunity exists for hyper-growth in leased plastic pallets.'],
+  ['Beverage Industry Opportunity', 'Greystone is the leading provider of pallets to the beverage industry, which currently represents 35% of the plastic pallet market. In the beer industry alone, the two largest U.S. beer breweries, totaling 80% of the US beer market, circulate 5-7 million pallets within their distribution system annually. Approximately 15-20% of these pallets are lost per year, thus requiring consistent replacement orders. The beer industry represents just 5% of the total beverage industry.'],
+];
+const model = [
+  ['Sell pallets into managed lease pool –', 'New national customer will drive growth in this $2 billion dollar market dominated by wood.'],
+  ['Growth with industry –', 'The material handling industry continues to seek more sustainable solutions and make the switch from wood to plastic pallets for an excellent return-on-investment, efficiency, consistency, automation, safety, health, and cleanliness.'],
+  ['Leverage MillerCoors Brewing Company success with direct sales on other industry giants moving from wood to plastic and expand distributor network –', 'The Company is aggressively expanding their base of sales outlets.'],
+  ['Creating new products –', 'Greystone currently has over 20 different pallet models and continues to design custom concepts for a variety of applications and industries.'],
+];
+---
+<BaseLayout title="Corporate" description="Greystone Logistics (OTCQB:GLGI) designs, manufactures, sells and leases plastic pallets made from recycled plastic. Business highlights, market opportunity and business model.">
+  <PageTitle title="Corporate" />
+  <section class="section"><div class="container"><h2 class="shout big">Greystone Logistics</h2><div class="two">
+    <div><h3>Our Business</h3><p>Greystone Logistics is a manufacturing and leasing company that designs, manufactures, sells and leases high quality plastic pallets that provide logistical solutions needed by a wide range of industries such as the food and beverage, automotive, chemical, and pharmaceutical and consumer product industries. The technology in its injection molding equipment, proprietary blend of recycled petrochemical resins, and patented pallet designs allow production of high quality pallets more quickly and at a lower cost than competitors. The recycled plastic for its pallets helps control material costs while reducing environmental waste and provides cost advantages over users of virgin resin. Greystone is the leading pallet manufacturer in the beer and beverage industry with over 5 million of their patented recycled plastic pallets delivered to major customers.</p></div>
+    <div><h3>See what we are about.</h3><Showcase /></div></div></div></section>
+  <section class="section highlights"><div class="container"><h2>Highlights / Proprietary Technology & Intellectual Property</h2><p class="highlights__lead">Only publicly-traded company focused on fast-growing plastic segment of the multi-billion-dollar pallet industry.</p><ul class="icon-list">{highlights.map((t) => <li><Icon name="arrow" size="24" />{t}</li>)}</ul></div></section>
+  <section class="section band" style={`--shade:.7;background-image:url("${market.src}")`}><div class="container"><h2 class="shout big">Market Opportunity</h2>{market_.map(([h, t]) => <div class="market"><h3>{h}</h3><p>{t}</p></div>)}</div></section>
+  <section class="section"><div class="container"><h2 class="shout big">Business Model</h2><ul class="icon-list">{model.map(([b, t]) => <li><Icon name="arrow" size="24" /><span><strong>{b}</strong> {t}</span></li>)}</ul></div></section>
+  <section class="section--light small"><div class="container"><p><strong>Disclaimer:</strong> This material has been prepared by the company described and is being distributed by the company. The company prepared the facts that underlie this executive summary and additional information is available in publicly filed documents. Viewers are encouraged to review information presented herein for accuracy or completeness. This summary is not an offer to sell neither securities nor a solicitation of an offer to buy securities.</p><p><strong>Legal Notes & Disclosures:</strong> Greystone Logistics, Inc. may make certain forward-looking statements that relate to future events or future business and financial performance. Such statements can be only predictions and the actual events or results may differ from those discussed due to, among other things, those risks described in Greystone Logistics, Inc. reports or evident on Forms 10-Q and 10-K. Opinions expressed herein are subject to change without notice. This document is published solely for information purposes and is not to be construed as an offer to sell or the solicitation of an offer to buy any security in any state. Past performance does not guarantee future performance. Additional information is available upon request.</p></div></section>
+</BaseLayout>
+<style>
+  .big { margin-bottom: 30px; font-size: 3.5rem; } .two h3 { margin-bottom: 30px; } .icon-list { gap: 30px; } .highlights { background: var(--lime); } .highlights h2 { margin-bottom: 14px; color: #fff; text-shadow: 1px 1px 2px #000; } .highlights__lead { margin-bottom: 30px; font-size: 1.3rem; font-weight: 700; } .highlights .icon-list svg { color: #fff; }
+  .market { margin-bottom: 40px; } .market:last-child { margin: 0; } .market h3 { display: inline-block; margin-bottom: 18px; border-bottom: 4px solid var(--lime); text-transform: uppercase; } .small { padding-block: 30px; font-size: 12px; } @media (max-width: 767px) { .big { font-size: 2.4rem; } }
+</style>

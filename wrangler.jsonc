@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "greystonepallets",
+  "account_id": "2db90d096d00b8ac873e13f5dce08fdc", // Sprywebtech account (see ../CLAUDE.md)
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Once a day: delete job applications older than 90 days (src/worker.ts).
+  "triggers": { "crons": ["15 9 * * *"] },
+  // preview_database_id only names the local copy (.wrangler/state). database_id is filled in when the database is created.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "greystonepallets-db", "database_id": "00000000-0000-0000-0000-000000000000", "preview_database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "greystonepallets-media" }],
+  "vars": {
+    "FROM_EMAIL": "noreply@greystonepallets.com",
+    "FROM_NAME": "Greystone Pallets",
+    // Empty until go-live (Turnstile off). Then "greystonepallets.com,www.greystonepallets.com".
+    "TURNSTILE_HOSTNAMES": ""
+  }
+  // Secrets (set by the owner, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, JOB_RECIPIENTS (optional),
+  // ADMIN_SETUP_KEY, TURNSTILE_SECRET
+}

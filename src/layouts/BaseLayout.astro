@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Popups from '../components/layout/Popups.astro';
+import CookieNotice from '../components/layout/CookieNotice.astro';
+import Analytics from '../components/seo/Analytics.astro';
+import { SITE } from '../data/site';
+import { jsonLd, siteGraph } from '../lib/seo';
+interface Props { title: string; description?: string; image?: string; type?: 'website' | 'article'; noindex?: boolean; schema?: object[]; published?: string; modified?: string; rpa?: boolean; newsletter?: boolean; offerNewsletter?: boolean }
+const { title, description, image = '/og-default.jpg', type = 'website', noindex, schema = [], published, modified, rpa, newsletter, offerNewsletter } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE.url).href;
+const full = title.includes('Greystone Pallets') ? title : `${title} - ${SITE.titleEnd}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    {published && <meta property="article:published_time" content={published} />}{modified && <meta property="article:modified_time" content={modified} />}
+    <meta property="og:title" content={full} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, SITE.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/roboto.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/be-vietnam-pro-700.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={jsonLd(siteGraph(schema))} />
+    <Analytics />
+    <slot name="head" />
+  </head>
+  <body data-offer-newsletter={offerNewsletter ? '' : undefined}>
+    <a class="skip" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <Popups rpa={rpa} newsletter={newsletter} />
+    <CookieNotice />
+  </body>
+</html>

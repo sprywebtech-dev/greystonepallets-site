@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PageTitle from '../../components/sections/PageTitle.astro';
+import PlantPhotos from '../../components/sections/PlantPhotos.astro';
+import Quality from '../../components/sections/Quality.astro';
+import Showcase from '../../components/sections/Showcase.astro';
+import { ABOUT, BUY_BACK, FACTS, FOCUS, ISO_CERTIFICATE, MISSION, RECYCLING, RESPONSIBILITY, RIGHT, VALUES } from '../../data/company';
+import badge from '../../assets/images/site/rpa-badge.webp';
+import globe from '../../assets/images/site/global-responsibility.webp';
+import material from '../../assets/images/site/reprocessed-material.webp';
+import buyBack from '../../assets/images/site/buy-back-program.webp';
+---
+<BaseLayout title="About Greystone Pallets" description="Greystone Logistics, Inc. is a publicly traded company making plastic pallets from 100% recycled material in Bettendorf, Iowa. ISO 9001:2015 certified." rpa>
+  <PageTitle title="About Greystone Pallets" />
+  <section class="section"><div class="container">
+    <h2 class="shout about__lead">100% RECYCLED PLASTIC SHIPPING PALLETS</h2>
+    <div class="about__intro"><div><h3>Superior Material Handling Products to Increase Your Efficiency and Profitability</h3>{ABOUT.map((t) => <p>{t}</p>)}</div>
+      <div class="about__facts"><p>ISO 9001:2015 Certified</p><a class="btn btn--light" href={ISO_CERTIFICATE} target="_blank">View Certificate</a><p>Renewable Energy up to 91%</p><p>Reusable Packaging Association Member since 2013</p><Image src={badge} alt="RPA Association Badge - Reusable Packaging Association" width={612} /><a class="btn btn--light" href="#rpa">Learn More About The RPA</a></div></div>
+  </div></section>
+  <section class="section section--light"><div class="container"><h2>Our Core Values are the Foundation for Our Success</h2><ul class="icon-list about__values">{VALUES.map((v) => <li><Icon name="checkCircle" size="24" />{v}</li>)}</ul></div></section>
+  <PlantPhotos />
+  <section class="section band" style={`background-image:url("${globe.src}")`}><div class="container"><h2 class="about__big">Greystone Pallets</h2><div class="two"><div><h3>Enviromental Focus</h3><p>{FOCUS}</p></div><div><h3>Enviromental Focus</h3><ul class="icon-list about__bold">{RESPONSIBILITY.map((t) => <li><Icon name="globe" size="24" />{t}</li>)}</ul></div></div></div></section>
+  <section class="section"><div class="container"><h2 class="shout center">Our Mission</h2><p class="about__mission">{MISSION}</p><h3>We do what's right.</h3><div class="two"><ul class="icon-list about__right">{RIGHT.map((t) => <li><Icon name="arrow" size="24" />{t}</li>)}</ul><Showcase /></div></div></section>
+  <section class="section band" style={`--shade:.8;background-image:url("${material.src}")`}><div class="container"><h2 class="about__big">Greystone Pallets</h2><div class="two"><div><h3>Enviromental Focus</h3><p>{RECYCLING}</p></div><div><h3>Enviromental Focus</h3><ul class="icon-list about__bold about__right">{FACTS.map((t) => <li><Icon name="globe" size="24" />{t}</li>)}</ul></div></div></div></section>
+  <section class="section"><div class="container"><h2 class="shout center">Buy-Back Recycling Program</h2><div class="two about__buyback"><div><h3>Success Through Sustainability</h3>{BUY_BACK.map((t) => <p>{t}</p>)}</div><Image src={buyBack} alt="Fork Lift Driver in the Factory" widths={[480, 800]} sizes="(max-width: 767px) 100vw, 614px" /></div></div></section>
+  <section class="section section--light"><div class="container"><Quality rejects={5} /></div></section>
+</BaseLayout>
+<style>
+  .about__lead { margin-bottom: 30px; } .about__intro { display: grid; grid-template-columns: 803px minmax(0, 1fr); gap: 32px; } h3 { margin-bottom: 30px; } .about__facts { color: var(--heading); font-size: 1.4rem; font-weight: 700; } .about__facts p { margin: 0 0 10px; } .about__facts :is(.btn, img) { margin-bottom: 20px; } .about__facts img { max-width: min(100%, 425px); }
+  .about__values { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 50px 32px; margin-top: 40px; font-size: 1.3rem; font-weight: 500; } .about__big { margin-bottom: 40px; color: var(--lime); font-size: 3.5rem; text-align: center; text-shadow: 1px 1px 1px #000; } .about__bold { font-weight: 700; } .about__right { gap: 30px; align-content: start; }
+  .about__mission { margin: 30px 0 40px; } .about__buyback { margin-top: 30px; } .about__buyback img { width: 100%; box-shadow: 0 0 12px 6px #00000025; }
+  @media (max-width: 1119px) { .about__intro { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 767px) { .about__values { grid-template-columns: minmax(0, 1fr); gap: 20px; } .about__big { font-size: 2.4rem; } h3 { margin-bottom: 18px; } }
+</style>
