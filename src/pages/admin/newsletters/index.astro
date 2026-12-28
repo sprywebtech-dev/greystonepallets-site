@@ -1,15 +1,15 @@
 ---
 import Layout from '../../../admin/Layout.astro';
 import { all } from '../../../lib/db';
-import type { Newsletter } from '../../../lib/newsletter';
+import { listsOf, type Newsletter } from '../../../lib/newsletter';
 export const prerender = false;
 const rows = await all<Newsletter & { updated_at: string }>('SELECT * FROM newsletters ORDER BY id DESC');
 const la = (iso: string) => new Date(/Z$/.test(iso) ? iso : iso.replace(' ', 'T') + 'Z').toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
 const label = { draft: 'Draft', sending: 'Sending', scheduled: 'Scheduled', sent: 'Sent' } as Record<string, string>;
 ---
-<Layout title="Newsletters">
-  <div class="bar"><h1>Newsletters</h1><a class="b b--main" href="/admin/newsletters/new/">Write a newsletter</a></div>
-  {rows.length === 0 ? <p class="card">No newsletters yet. Press releases are emailed to subscribers from the press release itself.</p> : <div class="scroll"><table><thead><tr><th>Subject</th><th>Status</th><th>When</th></tr></thead><tbody>{rows.map((r) => <tr><td><a href={`/admin/newsletters/${r.id}/`}><strong>{r.subject}</strong></a></td><td><span class:list={['tag', r.status === 'sent' && 'tag--on']}>{label[r.status]}</span></td><td>{la(r.scheduled_at ?? r.sent_at ?? r.updated_at)}</td></tr>)}</tbody></table></div>}
+<Layout title="Marketing emails">
+  <div class="bar"><h1>Marketing emails</h1><a class="b b--main" href="/admin/newsletters/new/">Write a marketing email</a></div>
+  {rows.length === 0 ? <p class="card">No marketing emails yet. Press releases are emailed to their own list from the press release itself.</p> : <div class="scroll"><table><thead><tr><th>Subject</th><th>Lists</th><th>Status</th><th>When</th></tr></thead><tbody>{rows.map((r) => <tr><td><a href={`/admin/newsletters/${r.id}/`}><strong>{r.subject}</strong></a></td><td>{listsOf(r).map((l) => l.name).join(', ') || 'None chosen'}</td><td><span class:list={['tag', r.status === 'sent' && 'tag--on']}>{label[r.status]}</span></td><td>{la(r.scheduled_at ?? r.sent_at ?? r.updated_at)}</td></tr>)}</tbody></table></div>}
   <p class="note" style="margin-top:10px">Opens, clicks and unsubscribes are in Brevo under Campaigns.</p>
 </Layout>
 <script> import '../../../admin/client'; </script>

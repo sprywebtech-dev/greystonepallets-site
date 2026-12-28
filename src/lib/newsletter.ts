@@ -7,6 +7,7 @@ import { escapeHtml, summary } from './format';
 
 export const setting = async (key: string) => (await db().prepare('SELECT value FROM settings WHERE key=?').bind(key).first<string>('value')) ?? '';
 export const saveSetting = (key: string, value: string) => db().prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key, value).run();
+/** The list that website sign-ups join and press releases go to. Marketing emails choose their own lists. */
 export const listId = async () => Number(await setting('brevo_list_id')) || 0;
 
 /** Step 1: save as pending and email a confirmation link. Says the same thing whether or not the address is already on the list. */
@@ -61,13 +62,13 @@ export const pressEmail = async (slug: string, origin: string) => {
 export async function notifyPress(id: number, origin: string): Promise<string> {
   const list = await listId();
   if (!brevo.connected()) return 'Subscribers were not emailed: Brevo is not connected yet.';
-  if (!list) return 'Subscribers were not emailed: pick a Brevo list under Settings first.';
+  if (!list) return 'Subscribers were not emailed: choose the press release list under Settings first.';
   const claim = await db().prepare(`UPDATE press_releases SET notify_state='sending' WHERE id=? AND status='published' AND notify_state IN ('','failed') RETURNING slug, notify_campaign_id`).bind(id).first<{ slug: string; notify_campaign_id: number | null }>();
   if (!claim) return 'Subscribers were already emailed about this press release.';
   await syncPending();
   try {
     const mail = await pressEmail(claim.slug, origin);
-    const c = await brevo.prepareCampaign({ name: `Press release: ${mail.subject}`, subject: mail.subject, html: mail.html, listId: list }, claim.notify_campaign_id);
+    const c = await brevo.prepareCampaign({ name: `Press release: ${mail.subject}`, subject: mail.subject, html: mail.html, listIds: [list] }, claim.notify_campaign_id);
     await db().prepare('UPDATE press_releases SET notify_campaign_id=? WHERE id=?').bind(c.id, id).run();
     if (!c.sent) await brevo.sendCampaign(c.id);
     await db().prepare(`UPDATE press_releases SET notify_state='sent' WHERE id=?`).bind(id).run();
@@ -78,23 +79,27 @@ export async function notifyPress(id: number, origin: string): Promise<string> {
   }
 }
 
-export interface Newsletter { id: number; subject: string; preview_text: string; content: string; status: string; campaign_id: number | null; scheduled_at: string | null; sent_at: string | null }
+export interface Newsletter { id: number; subject: string; preview_text: string; content: string; status: string; campaign_id: number | null; scheduled_at: string | null; sent_at: string | null; lists: string }
+export interface ListRef { id: number; name: string }
+export const listsOf = (n: Pick<Newsletter, 'lists'>): ListRef[] => { try { return JSON.parse(n.lists); } catch { return []; } };
 export const newsletterHtml = (n: Pick<Newsletter, 'subject' | 'content'>, origin: string, campaign = true) => emailHtml({ origin, title: n.subject, body: n.content, campaign });
 
-/** Send a newsletter now, or at `when` (ISO date with zone). */
+/** Send a marketing email to the lists chosen on it, now or at `when` (ISO date with zone). */
 export async function sendNewsletter(id: number, origin: string, when?: string): Promise<{ ok: boolean; message: string }> {
-  const list = await listId();
   if (!brevo.connected()) return { ok: false, message: 'Brevo is not connected yet, so nothing was sent.' };
-  if (!list) return { ok: false, message: 'Pick a Brevo list under Settings first. Nothing was sent.' };
   const n = await db().prepare(`UPDATE newsletters SET status='sending' WHERE id=? AND status='draft' RETURNING *`).bind(id).first<Newsletter>();
-  if (!n) return { ok: false, message: 'This newsletter was already sent or scheduled.' };
-  await syncPending();
+  if (!n) return { ok: false, message: 'This email was already sent or scheduled.' };
   try {
-    const c = await brevo.prepareCampaign({ name: `Newsletter: ${n.subject}`, subject: n.subject, previewText: n.preview_text, html: newsletterHtml(n, origin), listId: list }, n.campaign_id);
+    const chosen = listsOf(n);
+    if (!chosen.length) throw new Error('Choose at least one list to send it to.');
+    const existing = new Set((await brevo.lists()).map((l) => l.id)), gone = chosen.filter((l) => !existing.has(l.id));
+    if (gone.length) throw new Error(`No longer in Brevo: ${gone.map((l) => l.name).join(', ')}. Reload the page and choose the lists again.`);
+    await syncPending();
+    const c = await brevo.prepareCampaign({ name: `Marketing email: ${n.subject}`, subject: n.subject, previewText: n.preview_text, html: newsletterHtml(n, origin), listIds: chosen.map((l) => l.id) }, n.campaign_id);
     await db().prepare('UPDATE newsletters SET campaign_id=? WHERE id=?').bind(c.id, id).run();
     if (!c.sent) await (when ? brevo.scheduleCampaign(c.id, when) : brevo.sendCampaign(c.id));
     await db().prepare(`UPDATE newsletters SET status=?, scheduled_at=?, sent_at=CASE WHEN ? IS NULL THEN datetime('now') END WHERE id=?`).bind(when ? 'scheduled' : 'sent', when ?? null, when ?? null, id).run();
-    return { ok: true, message: when ? 'Newsletter scheduled.' : 'Newsletter sent. Brevo is delivering it now.' };
+    return { ok: true, message: `${when ? 'Scheduled' : 'Sent'} to ${chosen.map((l) => l.name).join(', ')}.${when ? '' : ' Brevo is delivering it now.'}` };
   } catch (e) {
     await db().prepare(`UPDATE newsletters SET status='draft' WHERE id=?`).bind(id).run();
     return { ok: false, message: `Nothing was sent. ${(e as Error).message}` };

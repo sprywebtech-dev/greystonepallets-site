@@ -5,7 +5,7 @@ else is static.
 
 | What | Where |
 | --- | --- |
-| Pallets, prices, press releases, newsletters, job applications | `/admin/` on the site |
+| Pallets, prices, press releases, marketing emails, job applications | `/admin/` on the site |
 | Home, About, Contact, Jobs... | `src/pages/` (company text shared with the landing pages: `src/data/company.ts`) |
 | 168 search landing pages | `src/content/pages/*.mdx` (file name = address) |
 | Phone numbers, addresses, categories, menu | `src/data/site.ts` |
@@ -26,7 +26,8 @@ the pallet in the admin. Identical rows are stored once, so 270 images become ab
 
 ## Emails
 Brevo sends everything. Publishing a press release with "Email this press release" ticked sends one campaign to the list
-chosen under Settings; it can never go out twice. Sign-ups are confirmed by email first.
+chosen under Settings (Press Release Subscribers); it can never go out twice. Website sign-ups join that list after confirming by email.
+Marketing emails (`newsletters` in the code) go to any or all Brevo lists, ticked on each email. Lists and contacts are managed in Brevo.
 Job application emails only say who applied; the application itself is in the admin and is deleted after 90 days.
 
 ## Secrets (set by the owner)

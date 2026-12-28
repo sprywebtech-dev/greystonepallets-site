@@ -20,14 +20,20 @@ const sender = () => ({ name: env.FROM_NAME, email: env.FROM_EMAIL });
 export const sendMail = (m: { to: string[]; subject: string; html: string; text: string; replyTo?: { email: string; name?: string } }) =>
   api('/smtp/email', 'POST', { sender: sender(), to: m.to.map((email) => ({ email })), subject: m.subject, htmlContent: m.html, textContent: m.text, replyTo: m.replyTo });
 
-export const lists = async () => (await api<{ lists?: { id: number; name: string; uniqueSubscribers: number }[] }>('/contacts/lists?limit=50')).lists ?? [];
+export interface List { id: number; name: string; uniqueSubscribers: number }
+/** Every contact list, by name. Brevo returns them 50 at a time. */
+export async function lists() {
+  const found: List[] = [];
+  for (let page: List[] = [], i = 0; i === 0 || (page.length === 50 && i < 20); i++) found.push(...(page = (await api<{ lists?: List[] }>(`/contacts/lists?limit=50&offset=${i * 50}`)).lists ?? []));
+  return found.sort((a, b) => a.name.localeCompare(b.name));
+}
 /** emailBlacklisted:false lets someone who once unsubscribed join again; they have just confirmed by email. */
 export const addContact = (email: string, firstName: string, listId: number) =>
   api('/contacts', 'POST', { email, attributes: { FIRSTNAME: firstName }, listIds: [listId], updateEnabled: true, emailBlacklisted: false });
 export const removeContact = (email: string, listId: number) => api(`/contacts/lists/${listId}/contacts/remove`, 'POST', { emails: [email] });
 
-export interface Campaign { name: string; subject: string; previewText?: string; html: string; listId: number }
-const payload = (c: Campaign) => ({ name: c.name, subject: c.subject, previewText: c.previewText || undefined, sender: sender(), htmlContent: c.html, recipients: { listIds: [c.listId] } });
+export interface Campaign { name: string; subject: string; previewText?: string; html: string; listIds: number[] }
+const payload = (c: Campaign) => ({ name: c.name, subject: c.subject, previewText: c.previewText || undefined, sender: sender(), htmlContent: c.html, recipients: { listIds: c.listIds } });
 
 /** Make the campaign in Brevo, or update the one a failed attempt left behind. Returns sent:true if it already went out. */
 export async function prepareCampaign(c: Campaign, existing?: number | null): Promise<{ id: number; sent: boolean }> {

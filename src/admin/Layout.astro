@@ -15,7 +15,7 @@ const at = (h: string) => (here.startsWith(h) ? 'page' : undefined);
         <nav><img src={logo.src} width={logo.width} height={logo.height} alt="Greystone Pallets" />
           <a href="/admin/" aria-current={here === '/admin/' ? 'page' : undefined}>Overview</a>
           <small>Website</small><a href="/admin/pallets/" aria-current={at('/admin/pallets/')}>Pallets</a><a href="/admin/press/" aria-current={at('/admin/press/')}>Press releases</a>
-          <small>Email list</small><a href="/admin/newsletters/" aria-current={at('/admin/newsletters/')}>Newsletters</a><a href="/admin/subscribers/" aria-current={at('/admin/subscribers/')}>Subscribers</a>
+          <small>Email</small><a href="/admin/newsletters/" aria-current={at('/admin/newsletters/')}>Marketing emails</a><a href="/admin/subscribers/" aria-current={at('/admin/subscribers/')}>Press release subscribers</a>
           <small>Hiring</small><a href="/admin/applications/" aria-current={at('/admin/applications/')}>Job applications</a>
           <small>Account</small><a href="/admin/settings/" aria-current={at('/admin/settings/')}>Settings and users</a><a href="/" target="_blank" rel="noopener">View the site</a>
           <form method="post" action="/admin/logout/"><button>Sign out</button></form></nav></aside>

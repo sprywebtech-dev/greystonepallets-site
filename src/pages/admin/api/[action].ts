@@ -39,13 +39,15 @@ const actions: Record<string, (b: Body, c: Ctx) => Promise<object>> = {
   async 'newsletter-save'(b) {
     const subject = String(b.subject ?? '').trim().slice(0, 200), preview = String(b.preview_text ?? '').trim().slice(0, 200), content = await sanitize(String(b.content ?? ''));
     if (!subject) throw new Invalid('Please enter a subject.');
-    if (!Number(b.id)) return { id: await db().prepare('INSERT INTO newsletters (subject, preview_text, content) VALUES (?,?,?) RETURNING id').bind(subject, preview, content).first<number>('id'), message: 'Draft saved.' };
-    const r = await db().prepare(`UPDATE newsletters SET subject=?, preview_text=?, content=?, updated_at=datetime('now') WHERE id=? AND status='draft'`).bind(subject, preview, content, Number(b.id)).run();
-    if (!r.meta.changes) throw new Invalid('This newsletter was already sent or scheduled, so it cannot be changed.');
+    // Left out when the lists could not be loaded from Brevo: the saved choice then stays as it was.
+    const lists = Array.isArray(b.lists) ? JSON.stringify([...new Map(b.lists.slice(0, 1000).map((l: any) => [Number(l?.id), { id: Number(l?.id), name: String(l?.name ?? '').slice(0, 200) }])).values()].filter((l) => Number.isInteger(l.id) && l.id > 0)) : null;
+    if (!Number(b.id)) return { id: await db().prepare('INSERT INTO newsletters (subject, preview_text, content, lists) VALUES (?,?,?,?) RETURNING id').bind(subject, preview, content, lists ?? '[]').first<number>('id'), message: 'Draft saved.' };
+    const r = await db().prepare(`UPDATE newsletters SET subject=?, preview_text=?, content=?, lists=COALESCE(?, lists), updated_at=datetime('now') WHERE id=? AND status='draft'`).bind(subject, preview, content, lists, Number(b.id)).run();
+    if (!r.meta.changes) throw new Invalid('This email was already sent or scheduled, so it cannot be changed.');
     return { id: Number(b.id), message: 'Draft saved.' };
   },
   async 'newsletter-test'(b, { locals, url }) {
-    const n = await db().prepare('SELECT subject, content FROM newsletters WHERE id=?').bind(Number(b.id)).first<{ subject: string; content: string }>(); if (!n) throw new Invalid('Save the newsletter first.');
+    const n = await db().prepare('SELECT subject, content FROM newsletters WHERE id=?').bind(Number(b.id)).first<{ subject: string; content: string }>(); if (!n) throw new Invalid('Save the draft first.');
     await brevo.sendMail({ to: [locals.user!.email], subject: `[Test] ${n.subject}`, html: newsletterHtml(n, url.origin, false), text: n.subject });
     return { message: `Test sent to ${locals.user!.email}.` };
   },
@@ -56,10 +58,10 @@ const actions: Record<string, (b: Body, c: Ctx) => Promise<object>> = {
     return { message: r.message };
   },
   async 'newsletter-cancel'(b) {
-    const n = await db().prepare(`SELECT campaign_id FROM newsletters WHERE id=? AND status='scheduled'`).bind(Number(b.id)).first<{ campaign_id: number }>(); if (!n) throw new Invalid('This newsletter is not scheduled.');
+    const n = await db().prepare(`SELECT campaign_id FROM newsletters WHERE id=? AND status='scheduled'`).bind(Number(b.id)).first<{ campaign_id: number }>(); if (!n) throw new Invalid('This email is not scheduled.');
     await brevo.unscheduleCampaign(n.campaign_id);
     await db().prepare(`UPDATE newsletters SET status='draft', scheduled_at=NULL WHERE id=?`).bind(Number(b.id)).run();
-    return { message: 'Schedule cancelled. The newsletter is a draft again.' };
+    return { message: 'Schedule cancelled. The email is a draft again.' };
   },
   async 'newsletter-delete'(b) { await db().prepare(`DELETE FROM newsletters WHERE id=? AND status<>'scheduled'`).bind(Number(b.id)).run(); return { message: 'Deleted.' }; },
 

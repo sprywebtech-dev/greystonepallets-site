@@ -9,10 +9,10 @@ export async function api<T = any>(action: string, body: unknown): Promise<T & {
 /** After a redirect or reload, show the message from the page before. */
 export const later = (message = '') => sessionStorage.setItem('toast', message);
 const waiting = sessionStorage.getItem('toast'); if (waiting) { sessionStorage.removeItem('toast'); toast(waiting); }
-/** The first click asks, the second does it. */
-export function armed(button: HTMLButtonElement, run: () => Promise<void>, ask = 'Click again to delete') {
+/** The first click asks, the second does it. `ask` can be worked out at the first click; an empty answer stops there. */
+export function armed(button: HTMLButtonElement, run: () => Promise<void>, ask: string | (() => string) = 'Click again to delete') {
   const label = button.textContent!; let on = false;
-  button.addEventListener('click', async () => { if (!on) { on = true; button.textContent = ask; setTimeout(() => { on = false; button.textContent = label; }, 4000); return; } button.disabled = true; await run(); button.disabled = false; });
+  button.addEventListener('click', async () => { if (!on) { const text = typeof ask === 'string' ? ask : ask(); if (!text) return; on = true; button.textContent = text; setTimeout(() => { on = false; button.textContent = label; }, 4000); return; } button.disabled = true; await run(); button.disabled = false; });
 }
 document.querySelectorAll<HTMLButtonElement>('[data-do]').forEach((b) => {
   const run = async () => { const d = await api(b.dataset.do!, JSON.parse(b.dataset.body || '{}')); if (d.ok) { later(d.message); b.dataset.to ? location.assign(b.dataset.to) : location.reload(); } };
