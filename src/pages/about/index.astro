@@ -25,7 +25,7 @@ import buyBack from '../../assets/images/site/buy-back-program.webp';
   <section class="section"><div class="container"><h2 class="shout center">Our Mission</h2><p class="about__mission">{MISSION}</p><h3>We do what's right.</h3><div class="two"><ul class="icon-list about__right">{RIGHT.map((t) => <li><Icon name="arrow" size="24" />{t}</li>)}</ul><Showcase /></div></div></section>
   <section class="section band" style={`--shade:.8;background-image:url("${material.src}")`}><div class="container"><h2 class="about__big">Greystone Pallets</h2><div class="two"><div><h3>Enviromental Focus</h3><p>{RECYCLING}</p></div><div><h3>Enviromental Focus</h3><ul class="icon-list about__bold about__right">{FACTS.map((t) => <li><Icon name="globe" size="24" />{t}</li>)}</ul></div></div></div></section>
   <section class="section"><div class="container"><h2 class="shout center">Buy-Back Recycling Program</h2><div class="two about__buyback"><div><h3>Success Through Sustainability</h3>{BUY_BACK.map((t) => <p>{t}</p>)}</div><Image src={buyBack} alt="Fork Lift Driver in the Factory" widths={[480, 800]} sizes="(max-width: 767px) 100vw, 614px" /></div></div></section>
-  <section class="section section--light"><div class="container"><Quality rejects={5} /></div></section>
+  <section class="section section--light"><div class="container"><Quality /></div></section>
 </BaseLayout>
 <style>
   .about__lead { margin-bottom: 30px; } .about__intro { display: grid; grid-template-columns: 803px minmax(0, 1fr); gap: 32px; } h3 { margin-bottom: 30px; } .about__facts { color: var(--heading); font-size: 1.4rem; font-weight: 700; } .about__facts p { margin: 0 0 10px; } .about__facts :is(.btn, img) { margin-bottom: 20px; } .about__facts img { max-width: min(100%, 425px); }

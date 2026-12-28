@@ -21,7 +21,7 @@ import Showcase from './Showcase.astro';
   <h2>We do what’s right.</h2><div class="two"><ul>{RIGHT.map((t) => <li>{t}</li>)}</ul><Showcase /></div>
   <h2>Did you know?</h2><p>{RECYCLING}</p><ul>{FACTS.map((t) => <li>{t}</li>)}</ul>
   <h2>Buy-Back Recycling Program</h2><div class="two"><div><h3>Success Through Sustainability</h3>{BUY_BACK.map((t) => <p>{t}</p>)}</div><Image src={buyBack} alt="Fork lift moving pallets." widths={[480, 800]} sizes="(max-width: 767px) 100vw, 600px" /></div>
-  <div class="company__quality"><Quality rejects={3} /></div>
+  <div class="company__quality"><Quality /></div>
 </section>
 <style>
   .company { margin-block: 50px; padding: 0; } .company > :global(img:first-child) { width: 100%; margin-bottom: 40px; } .company > h2 { margin: 50px 0 16px; } .company h3 { margin-bottom: 12px; } .company .two { align-items: start; margin-top: 20px; } .company__values { columns: 3; } .company :global(.strip) { padding: 0; } .company__quality { margin-top: 50px; } .company :global(.two img) { width: auto; margin-bottom: 14px; }

@@ -1,8 +1,7 @@
 ---
 import { QUALITY } from '../../data/company';
-interface Props { rejects: number }
 ---
 <div class="two">{[QUALITY.en, QUALITY.es].map((q) => <div class="box" lang={q.lang}>
   <h3>{q.policy}</h3><div>{q.text.map((t, i) => <p>{i === 0 && <strong>{q.lead} </strong>}{t}</p>)}</div>
-  <h3>{q.goals}</h3><ol>{q.list(Astro.props.rejects).map((t) => <li>{t}</li>)}</ol></div>)}</div>
+  <h3>{q.goals}</h3><ol>{q.list.map((t) => <li>{t}</li>)}</ol></div>)}</div>
 <style> .box { border: 3px solid var(--lime); background: var(--light); } h3 { background: var(--lime); text-align: center; } .box > div { padding: 20px; } ol { margin: 0; padding: 20px 20px 20px 46px; font-weight: 700; } li::marker { font-weight: 400; } </style>
