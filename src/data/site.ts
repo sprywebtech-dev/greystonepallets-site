@@ -17,7 +17,7 @@ export const SITE = {
 /** lightGallery is used as-is without a commercial key (owner's decision). */
 export const LIGHTGALLERY_LICENSE_KEY = '';
 /** Cloudflare Turnstile site key; empty until go-live. */
-export const TURNSTILE_SITEKEY: string = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '';
+export const TURNSTILE_SITEKEY: string = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAHFrFu0eaF7nq-gk';
 
 /** Pallet categories, in menu order. `slug` is the page under /pallet-category/. */
 export const CATEGORIES = [

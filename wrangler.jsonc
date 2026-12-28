@@ -17,8 +17,8 @@
   "vars": {
     "FROM_EMAIL": "noreply@greystonepallets.com",
     "FROM_NAME": "Greystone Pallets",
-    // Empty until go-live (Turnstile off). Then "greystonepallets.com,www.greystonepallets.com".
-    "TURNSTILE_HOSTNAMES": ""
+    // Forms only accept Turnstile tokens from these addresses. Empty = Turnstile off (then empty TURNSTILE_SITEKEY in src/data/site.ts too).
+    "TURNSTILE_HOSTNAMES": "greystonepallets.com,www.greystonepallets.com"
   }
   // Secrets (set by the owner, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, JOB_RECIPIENTS (optional),
   // ADMIN_SETUP_KEY, TURNSTILE_SECRET
