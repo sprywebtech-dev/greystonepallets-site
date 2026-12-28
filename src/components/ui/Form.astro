@@ -24,6 +24,8 @@ const id = form.name.toLowerCase().replace(/\W+/g, '-');
             <details class="form__pick"><summary data-empty="-Select Pallet Size-">-Select Pallet Size-</summary><div class="form__options">{f.options!.map((o) => <label><input type="checkbox" name={f.name} value={o} />{o}</label>)}</div></details>
           ) : <div class="form__radios">{f.options!.map((o) => <label><input type="radio" name={f.name} value={o} required={f.required} />{o}</label>)}</div>}
         </fieldset>
+      ) : f.type === 'consent' ? (
+        <label class="form__consent"><input type="checkbox" name={f.name} value={f.options![0]} required={f.required} /><span>{f.label}{star}</span></label>
       ) : (
         <div class:list={['form__field', `form__field--${f.span ?? 12}`]}>
           <label for={key} class:list={[!f.showLabel && 'sr-only']}>{f.label}{star}</label>
@@ -51,6 +53,7 @@ const id = form.name.toLowerCase().replace(/\W+/g, '-');
   .form__pick summary { overflow: hidden; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; } .form__options { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; max-height: 210px; margin-top: 10px; overflow: auto; font-size: 1rem; } .form__options label, .form__radios label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
   .form__radios { display: flex; flex-wrap: wrap; gap: 4px 20px; min-height: 48px; align-items: center; } .form :is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 0; }
   .form__section { padding-top: 24px; } .form__group { padding-top: 16px; font-size: 1.5rem; } .form__intro { font-size: 1rem; }
+  .form__consent { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; } .form .form__consent input { width: 22px; height: 22px; margin-top: 2px; }
   .form__status { font-weight: 500; } .form__status[data-state='error'] { color: #b91c1c; } .form__status[data-state='ok'] { color: #2f6b12; }
   @media (min-width: 600px) { .form__field--3 { grid-column: span 3; } .form__field--4 { grid-column: span 4; } .form__field--6 { grid-column: span 6; } }
 </style>

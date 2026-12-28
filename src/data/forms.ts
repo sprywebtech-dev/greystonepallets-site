@@ -1,5 +1,5 @@
 export interface Field {
-  name: string; label: string; type?: 'text' | 'email' | 'tel' | 'date' | 'textarea' | 'select' | 'checks' | 'radio';
+  name: string; label: string; type?: 'text' | 'email' | 'tel' | 'date' | 'textarea' | 'select' | 'checks' | 'radio' | 'consent';
   required?: boolean; span?: 3 | 4 | 6 | 12; placeholder?: string; showLabel?: boolean; autocomplete?: string; options?: string[];
   /** Heading and text shown above this field (used by the job application). */
   section?: string; group?: string; intro?: string[];
@@ -74,13 +74,13 @@ export const FORMS = {
       { name: 'skills', label: 'What skills or additional training do you have that relate to the job for which you are applying?', type: 'textarea', showLabel: true, group: 'Skills' },
       { name: 'machines', label: 'What machines or equipment can you operate that relate to the job for which you are applying?', type: 'textarea', showLabel: true },
       ...reference(1), ...reference(2), ...reference(3),
-      { name: 'signature', label: 'Signature', required: true, showLabel: true, placeholder: 'Sign Here', group: 'PLEASE READ EACH STATEMENT CAREFULLY BEFORE SIGNING', intro: [
+      { name: 'consent', label: 'By typing my full name below, I am indicating that I have read, understand, and consent to these statements.', type: 'consent', required: true, options: ['Yes'], group: 'PLEASE READ EACH STATEMENT CAREFULLY BEFORE SIGNING', intro: [
         'I certify that all information provided in this employment application is true and complete. I understand that any false information or omission may disqualify me from further consideration for employment and may result in my dismissal if discovered at a later date.',
         'I authorize the investigation of any or all statements contained in this application. I also authorize, whether listed or not, any person, school, current employer, past employers and organizations to provide relevant information and opinions that may be useful in making a hiring decision. I release such persons and organizations from any legal liability in making such statements. I understand I may be required to successfully pass a drug screening examination. I hereby consent to a pre- and/or post-employment drug screen as a condition of employment, if required.',
         'I understand that if I am extended an offer of employment it may be conditioned upon my successfully passing a complete pre employment physical examination. I consent to the release of any or all medical information as may be deemed necessary to judge my capability to do the work for which I am applying.',
         'I UNDERSTAND THAT THIS APPLICATION, VERBAL STATEMENTS BY MANAGEMENT, OR SUBSEQUENT EMPLOYMENT DOES NOT CREATE AN EXPRESS OR IMPLIED CONTRACT OF EMPLOYMENT NOR GUARANTEE EMPLOYMENT FOR ANY DEFINITE PERIOD OF TIME. ONLY THE PRESIDENT OF THE ORGANIZATION HAS THE AUTHORITY TO ENTER INTO AN AGREEMENT OF EMPLOYMENT FOR ANY SPECIFIED PERIOD AND SUCH AGREEMENT MUST BE IN WRITING, SIGNED BY THE PRESIDENT AND THE EMPLOYEE. IF EMPLOYED, I UNDERSTAND THAT I HAVE BEEN HIRED AT THE WILL OF THE EMPLOYER AND MY EMPLOYMENT MAY BE TERMINATED AT ANY TIME, WITH OR WITHOUT REASON AND WITH OR WITHOUT NOTICE.',
-        "This application for employment will remain active for a limited time. Ask the organization's representatives for details. In order to be considered for employment, additional information will be required.",
-        'By typing my full name below, I am indicating that I have read, understand, and consent to these statements.' ] },
+        "This application for employment will remain active for a limited time. Ask the organization's representatives for details. In order to be considered for employment, additional information will be required." ] },
+      { name: 'signature', label: 'Signature', required: true, showLabel: true, placeholder: 'Sign Here' },
     ],
   },
 } satisfies Record<string, FormDef>;
